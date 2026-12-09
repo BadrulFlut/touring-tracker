@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Touring Tracker — 3 Konsep Mode Riding</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#F4F1EC;font-family:Inter,system-ui,sans-serif;color:#0B0B0C;padding:56px 48px 96px}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font-size:44px;font-weight:900;letter-spacing:-1.5px}
+.lead{font-size:18px;line-height:1.55;color:#2A2A2E;max-width:880px;margin-top:10px}
+section{margin-top:72px;display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:start}
+.info .tag{display:inline-block;font-size:13px;font-weight:900;letter-spacing:1px;padding:6px 12px;border-radius:99px;color:#fff;background:#0B0B0C}
+.info h2{font-size:34px;font-weight:900;letter-spacing:-1px;margin-top:14px;line-height:1.1}
+.info p{font-size:16px;line-height:1.55;color:#2A2A2E;margin-top:12px}
+.info ul{margin-top:14px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.info li{font-size:15px;line-height:1.45;padding-left:26px;position:relative}
+.info li::before{position:absolute;left:0;top:0;font-weight:900}
+.info li.p::before{content:"+";color:#0B7A3B}
+.info li.m::before{content:"–";color:#C4000A}
+.phones{display:flex;gap:36px;flex-wrap:wrap}
+figure{display:flex;flex-direction:column;gap:12px;align-items:center}
+figcaption{font-size:15px;font-weight:800}
+.phone{width:414px;height:868px;border-radius:58px;background:#0B0B0C;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.22)}
+.s{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:#fff}
+.num{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-1.5px}
+.av{border-radius:50%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border:4px solid #fff;flex:none}
+.abs{position:absolute}
+button{font-family:inherit;border:none;cursor:pointer}
+@keyframes pulse{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="map" viewBox="0 0 390 844">
+  <rect width="390" height="844" fill="#F2EFE9"/>
+  <g fill="#E3DED5"><rect x="10" y="40" width="110" height="120" rx="6"/><rect x="150" y="30" width="80" height="90" rx="6"/><rect x="20" y="300" width="90" height="140" rx="6"/><rect x="290" y="420" width="90" height="120" rx="6"/><rect x="300" y="170" width="80" height="100" rx="6"/></g>
+  <path d="M250 20h120v120h-120z" fill="#CBE6BF"/><path d="M130 440q40-20 90 10t70 60v80h-160z" fill="#CBE6BF"/>
+  <g stroke="#fff" fill="none"><path d="M-20 280L420 230" stroke-width="16"/><path d="M-20 560L420 590" stroke-width="16"/><path d="M140-20L120 900" stroke-width="14"/><path d="M280-20L270 900" stroke-width="12"/></g>
+  <path d="M-20 420C100 400 250 380 420 330" stroke="#F4C443" stroke-width="22" fill="none"/><path d="M-20 420C100 400 250 380 420 330" stroke="#FFE38A" stroke-width="16" fill="none"/>
+  <path d="M200 900C205 760 196 640 205 540S230 400 215 300S190 120 225-30" stroke="#0B57D0" stroke-width="20" fill="none" stroke-linecap="round"/>
+  <path d="M200 900C205 760 196 640 205 540S230 400 215 300S190 120 225-30" stroke="#4C8DF6" stroke-width="12" fill="none" stroke-linecap="round"/>
+</symbol>
+<symbol id="nav" viewBox="0 0 24 24"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z" fill="#1A73E8" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+<h1>3 konsep mode riding</h1>
+<p class="lead">Tiga cara berbeda menjawab pertanyaan rider saat di atas motor: <b>“Saya masih bareng rombongan?”</b>, <b>“Berapa jauh lagi?”</b>, dan <b>“Ada yang butuh bantuan?”</b>. Pilih satu arah (atau gabungan), baru setelah itu saya detailkan dan terapkan ke aplikasi.</p>
+
+<!-- ===================== KONSEP A ===================== -->
+<section>
+<div class="info">
+  <span class="tag" style="background:#1A73E8">KONSEP A</span>
+  <h2>Jalur Konvoi</h2>
+  <p>Peta diganti <b>garis rombongan</b> seperti jalur MRT: semua rider diurutkan dari road captain sampai sweeper, dan posisi kamu ada di tengah. Celah yang terlalu jauh langsung terlihat sebagai garis kuning. Peta tetap bisa dibuka lewat satu tombol.</p>
+  <ul>
+    <li class="p">Paling cepat menjawab “siapa tertinggal?”, tanpa perlu membaca peta</li>
+    <li class="p">SOS model <b>geser</b>: aman dari tersentuh tidak sengaja, gampang dengan sarung tangan</li>
+    <li class="p">Pemberhentian berikutnya selalu tampil di atas</li>
+    <li class="m">Tidak menunjukkan belokan; untuk navigasi tetap perlu peta</li>
+  </ul>
+</div>
+<div class="phones">
+
+<figure><div class="phone"><div class="s" style="background:#FFFFFF">
+  <div class="abs" style="left:14px;right:14px;top:14px;background:#0B0B0C;color:#fff;border-radius:26px;padding:18px 20px">
+    <div style="font-size:13px;font-weight:900;letter-spacing:1.2px;color:#FFB020">BERHENTI BERIKUTNYA</div>
+    <div style="font-size:26px;font-weight:900;margin-top:6px">Rest Area Gadog</div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px"><span class="num" style="font-size:40px">12 km</span><span style="font-size:17px;font-weight:700;color:#BDBDC4">± 18 menit</span></div>
+  </div>
+  <div class="abs" style="left:24px;top:180px;font-size:14px;font-weight:900;letter-spacing:1px;color:#55555C">🏁&#xFE0E; PUNCAK PASS · 58 KM</div>
+  <button aria-label="Buka peta" class="abs" style="right:16px;top:172px;width:64px;height:64px;border-radius:20px;background:#EEF3FE;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B57D0" stroke-width="2.4" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <!-- rail -->
+  <div class="abs" style="left:58px;top:212px;width:10px;height:418px;border-radius:5px;background:#0B0B0C"></div>
+  <div class="abs" style="left:58px;top:500px;width:10px;height:112px;background:repeating-linear-gradient(#F2A900 0 12px,transparent 12px 20px)"></div>
+  <!-- riders -->
+  <div class="abs" style="left:39px;top:232px;display:flex;align-items:center;gap:14px"><div class="av" style="width:48px;height:48px;background:#F26B1D;font-size:14px">RC</div><div><div style="font-size:18px;font-weight:800">Raka <span style="font-size:13px;color:#55555C;font-weight:700">ROAD CAPTAIN</span></div><div class="num" style="font-size:20px;color:#0B7A3B">+300 m</div></div></div>
+  <div class="abs" style="left:27px;top:304px;display:flex;align-items:center;gap:14px"><div class="av" style="width:72px;height:72px;background:#1A73E8;font-size:18px;border-width:5px;box-shadow:0 0 0 4px #1A73E8">KU</div><div><div style="display:inline-block;background:#1A73E8;color:#fff;font-size:15px;font-weight:900;padding:4px 12px;border-radius:99px">KAMU</div><div style="font-size:17px;font-weight:700;margin-top:4px">posisi 2 dari 6</div></div></div>
+  <div class="abs" style="left:39px;top:396px;display:flex;align-items:center;gap:14px"><div class="av" style="width:48px;height:48px;background:#7B3FE4;font-size:14px">DM</div><div><div style="font-size:18px;font-weight:800">Dimas</div><div class="num" style="font-size:20px;color:#3A3A3F">−150 m</div></div></div>
+  <div class="abs" style="left:39px;top:452px;display:flex;align-items:center;gap:14px"><div class="av" style="width:48px;height:48px;background:#0B7A6F;font-size:14px">YG</div><div><div style="font-size:18px;font-weight:800">Yoga <span style="font-size:13px;color:#55555C;font-weight:700">SWEEPER</span></div><div class="num" style="font-size:20px;color:#3A3A3F">−400 m</div></div></div>
+  <div class="abs" style="left:96px;top:540px;background:#FFF1C7;border:2px solid #F2A900;color:#6B4300;font-size:15px;font-weight:900;padding:6px 12px;border-radius:12px">CELAH 1 KM</div>
+  <div class="abs" style="left:39px;top:600px;display:flex;align-items:center;gap:14px"><div class="av" style="width:48px;height:48px;background:#C2410C;font-size:14px;box-shadow:0 0 0 4px #F2A900">SR</div><div><div style="font-size:18px;font-weight:800">Sari</div><div class="num" style="font-size:20px;color:#B26A00">−1,4 km · tertinggal</div></div></div>
+  <!-- slide SOS -->
+  <div class="abs" style="left:14px;right:14px;bottom:26px;height:92px;border-radius:46px;background:#FDE8E8;border:3px solid #E5191B;display:flex;align-items:center;padding:6px">
+    <div style="width:80px;height:80px;border-radius:40px;background:#E5191B;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(229,25,27,.45)">SOS</div>
+    <div style="flex:1;text-align:center;font-size:19px;font-weight:900;color:#C4000A">geser untuk SOS &nbsp;›››</div>
+  </div>
+</div></div><figcaption>A1 · Normal (ada yang tertinggal)</figcaption></figure>
+
+<figure><div class="phone"><div class="s" style="background:#FFFFFF">
+  <div class="abs" style="left:14px;right:14px;top:14px;background:#E5191B;color:#fff;border-radius:26px;padding:18px 20px">
+    <div style="font-size:13px;font-weight:900;letter-spacing:1.2px;animation:blink 1s infinite">● SOS MASUK</div>
+    <div style="font-size:30px;font-weight:900;margin-top:6px">Dimas — ban bocor</div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px"><span class="num" style="font-size:40px">150 m</span><span style="font-size:17px;font-weight:700">di belakang kamu</span></div>
+  </div>
+  <div class="abs" style="left:58px;top:212px;width:10px;height:418px;border-radius:5px;background:#0B0B0C"></div>
+  <div class="abs" style="left:39px;top:232px;display:flex;align-items:center;gap:14px;opacity:.45"><div class="av" style="width:48px;height:48px;background:#F26B1D;font-size:14px">RC</div><div style="font-size:18px;font-weight:800">Raka · berhenti</div></div>
+  <div class="abs" style="left:27px;top:304px;display:flex;align-items:center;gap:14px"><div class="av" style="width:72px;height:72px;background:#1A73E8;font-size:18px;border-width:5px;box-shadow:0 0 0 4px #1A73E8">KU</div><div style="display:inline-block;background:#1A73E8;color:#fff;font-size:15px;font-weight:900;padding:4px 12px;border-radius:99px">KAMU</div></div>
+  <div class="abs" style="left:14px;right:14px;top:396px;background:#FDE8E8;border:3px solid #E5191B;border-radius:24px;padding:14px 14px 14px 25px;display:flex;align-items:center;gap:14px">
+    <div class="pulse" style="position:relative;color:rgba(229,25,27,.5);border-radius:50%"><div class="av" style="width:56px;height:56px;background:#E5191B;font-size:15px;position:relative;z-index:1">DM</div></div>
+    <div style="flex:1"><div style="font-size:19px;font-weight:900">Dimas</div><div style="font-size:15px;font-weight:700;color:#8A0007">butuh bantuan</div></div>
+    <button style="height:56px;padding:0 18px;border-radius:16px;background:#E5191B;color:#fff;font-size:16px;font-weight:900">Ke sana</button>
+  </div>
+  <div class="abs" style="left:39px;top:520px;display:flex;align-items:center;gap:14px;opacity:.45"><div class="av" style="width:48px;height:48px;background:#0B7A6F;font-size:14px">YG</div><div style="font-size:18px;font-weight:800">Yoga · menuju Dimas</div></div>
+  <div class="abs" style="left:39px;top:590px;display:flex;align-items:center;gap:14px;opacity:.45"><div class="av" style="width:48px;height:48px;background:#C2410C;font-size:14px">SR</div><div style="font-size:18px;font-weight:800">Sari</div></div>
+  <div class="abs" style="left:14px;right:14px;bottom:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button style="height:92px;border-radius:28px;background:#0B0B0C;color:#fff;font-size:20px;font-weight:900">Saya tangani</button>
+    <button style="height:92px;border-radius:28px;background:#EFEFF1;color:#0B0B0C;font-size:20px;font-weight:800">Lanjut jalan</button>
+  </div>
+</div></div><figcaption>A2 · SOS masuk</figcaption></figure>
+
+</div></section>
+
+<!-- ===================== KONSEP B ===================== -->
+<section>
+<div class="info">
+  <span class="tag" style="background:#0B7A3B">KONSEP B</span>
+  <h2>Kokpit Warna</h2>
+  <p>Seluruh layar adalah <b>satu warna status</b>: hijau aman, kuning perhatian, merah darurat. Dari ujung mata pun kondisinya sudah terbaca tanpa membaca teks. Angka utama dibuat raksasa seperti speedometer, dan peta hanya muncul saat dibutuhkan.</p>
+  <ul>
+    <li class="p">Paling minim distraksi; kondisi terbaca dalam &lt; 1 detik</li>
+    <li class="p">Separuh bawah layar = tombol, tidak mungkin meleset</li>
+    <li class="p">Hemat baterai: tanpa peta, layar bisa diredupkan</li>
+    <li class="m">Tidak ada konteks posisi; harus pindah ke peta untuk melihat lokasi</li>
+  </ul>
+</div>
+<div class="phones">
+
+<figure><div class="phone"><div class="s" style="background:#0A7A3A;color:#fff">
+  <div class="abs" style="left:24px;right:24px;top:28px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:15px;font-weight:900;letter-spacing:1.2px;opacity:.85">TOURING PUNCAK</span>
+    <span style="font-size:15px;font-weight:800;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:99px">● LIVE</span>
+  </div>
+  <div class="abs" style="left:24px;right:24px;top:110px">
+    <div class="num" style="font-size:180px;line-height:.9;letter-spacing:-8px">58</div>
+    <div style="font-size:24px;font-weight:800;margin-top:6px">km ke Puncak Pass</div>
+    <div style="height:2px;background:rgba(255,255,255,.3);margin:26px 0"></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+      <div><div style="font-size:28px;font-weight:900">Rombongan utuh</div><div style="font-size:18px;font-weight:700;opacity:.85">6 dari 6 · sweeper 400 m</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:22px">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 21V4h11l-1 4 5 1-1 7H4"/></svg>
+      <div><div style="font-size:28px;font-weight:900">Gadog 12 km</div><div style="font-size:18px;font-weight:700;opacity:.85">berhenti berikutnya</div></div>
+    </div>
+  </div>
+  <div class="abs" style="left:14px;right:14px;bottom:24px;display:grid;grid-template-columns:1.4fr 1fr;gap:12px">
+    <button style="height:150px;border-radius:32px;background:#fff;color:#E5191B;font-size:40px;font-weight:900;letter-spacing:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">SOS<span style="font-size:14px;letter-spacing:0;font-weight:800;color:#55555C">tahan 1 detik</span></button>
+    <button style="height:150px;border-radius:32px;background:rgba(0,0,0,.25);color:#fff;font-size:20px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Peta</button>
+  </div>
+</div></div><figcaption>B1 · Aman</figcaption></figure>
+
+<figure><div class="phone"><div class="s" style="background:#D7141A;color:#fff">
+  <div class="abs" style="left:24px;top:30px;font-size:17px;font-weight:900;letter-spacing:2px;animation:blink 1s infinite">● SOS MASUK</div>
+  <div class="abs" style="left:24px;right:24px;top:90px">
+    <div style="font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1">Dimas</div>
+    <div style="font-size:30px;font-weight:800;margin-top:8px">Ban bocor</div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin-top:34px"><span class="num" style="font-size:120px;line-height:.9;letter-spacing:-6px">800</span><span style="font-size:30px;font-weight:900">m</span></div>
+    <div style="font-size:22px;font-weight:800;margin-top:4px">di belakang kamu · 2 menit lalu</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:24px;background:rgba(0,0,0,.2);border-radius:18px;padding:12px 14px;font-size:17px;font-weight:700"><div class="av" style="width:36px;height:36px;font-size:12px;border-width:2px;background:#0B7A6F">YG</div>Yoga (sweeper) sedang menuju</div>
+  </div>
+  <div class="abs" style="left:14px;right:14px;bottom:24px;display:flex;flex-direction:column;gap:10px">
+    <button style="height:96px;border-radius:30px;background:#fff;color:#C4000A;font-size:24px;font-weight:900">Arahkan ke Dimas</button>
+    <button style="height:76px;border-radius:26px;background:rgba(0,0,0,.25);color:#fff;font-size:20px;font-weight:800">Saya tangani</button>
+  </div>
+</div></div><figcaption>B2 · SOS masuk</figcaption></figure>
+
+</div></section>
+
+<!-- ===================== KONSEP C ===================== -->
+<section>
+<div class="info">
+  <span class="tag" style="background:#F26B1D">KONSEP C</span>
+  <h2>Peta + Rel Rombongan</h2>
+  <p>Peta tetap jadi pusat untuk navigasi, tapi info rombongan dipadatkan menjadi <b>rel horizontal</b> di bawah: sweeper di kiri, road captain di kanan, kamu disorot. Satu tombol SOS bulat besar di zona jempol.</p>
+  <ul>
+    <li class="p">Navigasi dan rombongan terlihat bersamaan</li>
+    <li class="p">Paling familiar (mirip Google Maps), mudah dipelajari</li>
+    <li class="m">Layar lebih padat dibanding A dan B</li>
+    <li class="m">Peta terus menyala = baterai lebih boros</li>
+  </ul>
+</div>
+<div class="phones">
+
+<figure><div class="phone"><div class="s">
+  <svg class="abs" style="inset:0" viewBox="0 0 390 844"><use href="#map" width="390" height="844"/></svg>
+  <div class="abs" style="left:14px;top:14px;right:14px;display:flex;gap:10px">
+    <div style="flex:1;background:#0B0B0C;color:#fff;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:14px">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20V10a4 4 0 014-4h6"/><path d="M15 2l4 4-4 4"/></svg>
+      <div><div class="num" style="font-size:34px;line-height:1">400 m</div><div style="font-size:17px;font-weight:700;color:#D0D0D6">belok kanan · Jl. Raya Puncak</div></div>
+    </div>
+  </div>
+  <div class="av abs" style="left:198px;top:180px;width:48px;height:48px;background:#F26B1D;font-size:14px">RC</div>
+  <div class="abs" style="left:178px;top:420px;width:60px;height:60px;border-radius:50%;background:rgba(26,115,232,.22);display:flex;align-items:center;justify-content:center"><svg width="48" height="48"><use href="#nav" width="48" height="48"/></svg></div>
+  <div class="abs" style="left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:20px 18px 24px;box-shadow:0 -10px 30px rgba(0,0,0,.15)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:44px">58 km</span><span style="font-size:17px;font-weight:800;color:#0B7A3B">✓&#xFE0E; rombongan utuh</span></div>
+    <!-- rail -->
+    <div style="position:relative;height:96px;margin-top:14px">
+      <div class="abs" style="left:20px;right:20px;top:26px;height:8px;border-radius:4px;background:#0B0B0C"></div>
+      <div class="abs" style="left:0;top:8px;text-align:center;width:44px"><div class="av" style="width:44px;height:44px;background:#0B7A6F;font-size:13px;border-color:#fff;box-shadow:0 0 0 2px #0B0B0C">YG</div><div style="font-size:12px;font-weight:800;margin-top:4px">−400</div></div>
+      <div class="abs" style="left:110px;top:8px;text-align:center;width:44px"><div class="av" style="width:44px;height:44px;background:#7B3FE4;font-size:13px;box-shadow:0 0 0 2px #0B0B0C">DM</div><div style="font-size:12px;font-weight:800;margin-top:4px">−150</div></div>
+      <div class="abs" style="left:186px;top:0;text-align:center;width:60px"><div class="av" style="width:60px;height:60px;background:#1A73E8;font-size:15px;box-shadow:0 0 0 3px #1A73E8">KU</div><div style="font-size:12px;font-weight:900;margin-top:2px;color:#1A73E8">KAMU</div></div>
+      <div class="abs" style="right:0;top:8px;text-align:center;width:44px"><div class="av" style="width:44px;height:44px;background:#F26B1D;font-size:13px;box-shadow:0 0 0 2px #0B0B0C">RC</div><div style="font-size:12px;font-weight:800;margin-top:4px">+300</div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+      <button style="width:96px;height:96px;border-radius:48px;background:#E5191B;color:#fff;font-size:26px;font-weight:900;box-shadow:0 8px 18px rgba(229,25,27,.45);flex:none">SOS</button>
+      <button style="flex:1;height:76px;border-radius:24px;background:#EFEFF1;font-size:18px;font-weight:800">Rombongan</button>
+      <button style="width:76px;height:76px;border-radius:24px;background:#EFEFF1;display:flex;align-items:center;justify-content:center" aria-label="Selesai"><svg width="28" height="28" viewBox="0 0 24 24" fill="#0B0B0C"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    </div>
+  </div>
+</div></div><figcaption>C1 · Navigasi + rel rombongan</figcaption></figure>
+
+<figure><div class="phone"><div class="s">
+  <svg class="abs" style="inset:0" viewBox="0 0 390 844"><use href="#map" width="390" height="844"/></svg>
+  <div class="abs" style="left:14px;top:14px;right:14px;background:#F2A900;color:#1A1200;border-radius:22px;padding:14px 18px;display:flex;align-items:center;gap:14px">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1A1200" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <div><div style="font-size:24px;font-weight:900">Sari tertinggal 1 km</div><div style="font-size:16px;font-weight:700">road captain diberi tahu</div></div>
+  </div>
+  <div class="abs" style="left:178px;top:420px;width:60px;height:60px;border-radius:50%;background:rgba(26,115,232,.22);display:flex;align-items:center;justify-content:center"><svg width="48" height="48"><use href="#nav" width="48" height="48"/></svg></div>
+  <div class="abs" style="left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:20px 18px 24px;box-shadow:0 -10px 30px rgba(0,0,0,.15)">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" style="font-size:44px">41 km</span><span style="font-size:17px;font-weight:800;color:#B26A00">5/6 bersama</span></div>
+    <div style="position:relative;height:96px;margin-top:14px">
+      <div class="abs" style="left:20px;right:20px;top:26px;height:8px;border-radius:4px;background:#0B0B0C"></div>
+      <div class="abs" style="left:20px;width:100px;top:26px;height:8px;background:repeating-linear-gradient(90deg,#F2A900 0 12px,#fff 12px 18px)"></div>
+      <div class="abs" style="left:0;top:8px;text-align:center;width:44px"><div class="av" style="width:44px;height:44px;background:#C2410C;font-size:13px;box-shadow:0 0 0 3px #F2A900">SR</div><div style="font-size:12px;font-weight:900;margin-top:4px;color:#B26A00">−1,4k</div></div>
+      <div class="abs" style="left:110px;top:8px;text-align:center;width:44px"><div class="av" style="width:44px;height:44px;background:#0B7A6F;font-size:13px;box-shadow:0 0 0 2px #0B0B0C">YG</div><div style="font-size:12px;font-weight:800;margin-top:4px">−400</div></div>
+      <div class="abs" style="left:186px;top:0;text-align:center;width:60px"><div class="av" style="width:60px;height:60px;background:#1A73E8;font-size:15px;box-shadow:0 0 0 3px #1A73E8">KU</div><div style="font-size:12px;font-weight:900;margin-top:2px;color:#1A73E8">KAMU</div></div>
+      <div class="abs" style="right:0;top:8px;text-align:center;width:44px"><div class="av" style="width:44px;height:44px;background:#F26B1D;font-size:13px;box-shadow:0 0 0 2px #0B0B0C">RC</div><div style="font-size:12px;font-weight:800;margin-top:4px">+300</div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+      <button style="width:96px;height:96px;border-radius:48px;background:#E5191B;color:#fff;font-size:26px;font-weight:900;box-shadow:0 8px 18px rgba(229,25,27,.45);flex:none">SOS</button>
+      <button style="flex:1;height:76px;border-radius:24px;background:#FFF1C7;outline:3px solid #F2A900;font-size:18px;font-weight:800">Lihat Sari</button>
+      <button style="width:76px;height:76px;border-radius:24px;background:#EFEFF1;display:flex;align-items:center;justify-content:center" aria-label="Selesai"><svg width="28" height="28" viewBox="0 0 24 24" fill="#0B0B0C"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    </div>
+  </div>
+</div></div><figcaption>C2 · Ada yang tertinggal</figcaption></figure>
+
+</div></section>
+</div>
+</body>
+</html>

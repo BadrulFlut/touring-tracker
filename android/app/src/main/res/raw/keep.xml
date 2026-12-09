@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dicari lewat getIdentifier() di kode native; jangan dibuang resource shrinker saat build release. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/default_web_client_id,@string/google_app_id,@string/gcm_defaultSenderId,@string/project_id,@string/google_api_key,@string/firebase_database_url,@string/google_storage_bucket,@string/google_crash_reporting_api_key" />

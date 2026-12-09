@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Touring Tracker — Map-first</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#DADAD7;font-family:Manrope,system-ui,sans-serif;color:#111;padding:60px 40px 100px}
+.head{max-width:1800px;margin:0 auto 48px}
+.head h1{font-family:'Space Grotesk';font-size:46px;font-weight:600;letter-spacing:-1.5px}
+.head p{font-size:17px;line-height:1.55;color:#333;max-width:820px;margin-top:10px}
+.row{display:flex;gap:44px;justify-content:center;flex-wrap:wrap}
+figure{display:flex;flex-direction:column;align-items:center;gap:14px}
+figcaption{font-size:15px;font-weight:700;color:#222;text-align:center;max-width:360px}
+figcaption span{display:block;font-weight:500;color:#555;font-size:13px;margin-top:3px;line-height:1.4}
+.ph{width:390px;height:844px;border-radius:52px;overflow:hidden;position:relative;background:#e9e7e2;box-shadow:0 40px 80px -20px rgba(0,0,0,.35)}
+.map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{display:none}
+.gl{background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dk{background:rgba(17,17,17,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff}
+.abs{position:absolute}
+.pill{border-radius:999px;display:flex;align-items:center}
+.num{font-family:'Space Grotesk';font-weight:600;letter-spacing:-.04em}
+.ic{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none}
+button{font-family:inherit;border:none;cursor:pointer}
+.av{border-radius:50%;border:3px solid #fff;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+/* marker */
+.mk{display:flex;flex-direction:column;align-items:center}
+.mk .lb{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;margin-bottom:6px}
+.mk .pin{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+.mk .stick{width:3px;height:10px;background:#fff;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.me{width:62px;height:62px;border-radius:50%;background:rgba(17,17,17,.18);display:flex;align-items:center;justify-content:center}
+.me i{width:40px;height:40px;border-radius:50%;background:#111;border:4px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.sosmk{position:relative}
+.sosmk::before,.sosmk::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#FF3B30;animation:ping 1.6s infinite}
+.sosmk::after{animation-delay:.8s}
+.nav{height:68px;padding:6px;gap:2px}
+.nav b{height:56px;min-width:64px;padding:0 10px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#333}
+.nav b.on{background:#111;color:#fff}
+.row-r{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:24px;background:#F3F3F1}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>Map-first · tanpa homepage</h1>
+  <p>Begitu aplikasi dibuka, yang muncul langsung peta dengan touring aktif di atasnya. Semua kontrol mengambang di atas peta (kaca buram), tanpa halaman beranda, tanpa daftar menu. Saat riding, navigasi bawah hilang dan hanya tersisa satu bar berisi angka dan SOS.</p>
+</div>
+<div class="row">
+
+<!-- 1. BUKA APP -->
+<figure><div class="ph"><div class="map" id="m1"></div>
+  <div class="abs" style="left:16px;right:16px;top:54px;display:flex;gap:8px;align-items:center">
+    <div class="gl pill" style="height:48px;padding:0 6px 0 6px;gap:8px">
+      <div class="av" style="width:36px;height:36px;background:#111;font-size:12px;border-width:0">BU</div>
+      <span style="font-weight:800;font-size:15px">Bikers Uji</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" style="margin-right:8px"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="gl pill" style="height:48px;padding:0 16px;gap:8px;font-weight:800;font-size:15px"><span style="width:8px;height:8px;border-radius:4px;background:#22C55E;box-shadow:0 0 0 4px rgba(34,197,94,.25)"></span>Live <span class="num" style="background:#111;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px">5</span></div>
+    <div style="flex:1"></div>
+    <button class="ic gl" aria-label="Lainnya" style="width:48px;height:48px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#111"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+  </div>
+  <div class="abs" style="left:12px;right:12px;bottom:100px;background:#fff;border-radius:34px;padding:22px 22px 18px;box-shadow:0 20px 40px rgba(0,0,0,.18)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#555"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF6A13" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Touring hari ini · 07:30</span>
+      <div style="display:flex;align-items:center"><div class="av" style="width:32px;height:32px;font-size:11px;background:#FF6A13">RC</div><div class="av" style="width:32px;height:32px;font-size:11px;background:#2F6BFF;margin-left:-9px">DM</div><div class="av" style="width:32px;height:32px;font-size:11px;background:#8B5CF6;margin-left:-9px">SR</div><div class="av" style="width:32px;height:32px;font-size:11px;background:#111;margin-left:-9px">+3</div></div>
+    </div>
+    <div style="font-family:'Space Grotesk';font-size:34px;font-weight:600;letter-spacing:-1.2px;line-height:1.05;margin-top:12px">Gadog → Puncak Pass</div>
+    <div style="display:flex;gap:18px;margin-top:10px;font-weight:700;font-size:15px;color:#444"><span><b class="num" style="color:#111;font-size:18px">26</b> km</span><span><b class="num" style="color:#111;font-size:18px">55</b> menit</span><span><b class="num" style="color:#111;font-size:18px">6</b> rider</span></div>
+    <button style="width:100%;height:64px;border-radius:22px;background:#FF6A13;color:#fff;font-size:19px;font-weight:800;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:12px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 8l6 4-6 4z" fill="#FF6A13"/></svg>Mulai riding</button>
+  </div>
+  <div class="abs" style="left:12px;right:12px;bottom:22px;display:flex;gap:10px">
+    <div class="gl pill nav" style="flex:1;justify-content:space-between">
+      <b class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#fff"/></svg>Peta</b>
+      <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/></svg>Grup</b>
+      <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>Riwayat</b>
+      <b><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</b>
+    </div>
+    <button class="ic gl" aria-label="Buat touring" style="width:68px;height:68px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+</div><figcaption>1 · Buka aplikasi<span>Langsung peta + kartu touring hari ini. Satu tombol untuk mulai.</span></figcaption></figure>
+
+<!-- 2. RIDING -->
+<figure><div class="ph"><div class="map" id="m2"></div>
+  <div class="abs dk pill" style="left:16px;right:16px;top:54px;height:72px;padding:0 10px 0 22px;gap:14px;border-radius:26px">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20V11a3 3 0 013-3h7"/><path d="M15 4l4 4-4 4"/></svg>
+    <div style="flex:1"><div class="num" style="font-size:28px;line-height:1">350 m</div><div style="font-size:13px;font-weight:600;opacity:.75;margin-top:2px">belok kanan · Jl. Raya Puncak</div></div>
+  </div>
+  <div class="abs gl pill" style="left:16px;top:138px;height:40px;padding:0 14px;gap:8px;font-weight:800;font-size:14px"><span style="width:8px;height:8px;border-radius:4px;background:#22C55E"></span>Rombongan utuh · 6/6</div>
+  <div class="abs" style="right:16px;top:138px;display:flex;flex-direction:column;gap:10px">
+    <button class="ic gl" aria-label="Kompas" style="font-family:'Space Grotesk';font-weight:700;font-size:16px">N</button>
+  </div>
+  <div class="abs" style="left:12px;right:12px;bottom:22px;display:flex;gap:10px;align-items:stretch">
+    <div class="gl" style="flex:1;border-radius:32px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between">
+      <div><div class="num" style="font-size:40px;line-height:1">17<span style="font-size:18px;color:#666"> km</span></div><div style="font-size:13px;font-weight:700;color:#555;margin-top:2px">tiba 08:41</div></div>
+      <button class="ic" aria-label="Rombongan" style="width:56px;height:56px;background:#111"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.5 4.5 4.5"/></svg></button>
+    </div>
+    <button style="width:104px;border-radius:32px;background:#FF3B30;color:#fff;font-family:'Space Grotesk';font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(255,59,48,.45)">SOS<span style="font-family:Manrope;font-size:11px;font-weight:700;opacity:.9">tahan</span></button>
+  </div>
+</div><figcaption>2 · Riding<span>Nav bawah hilang. Atas: belokan berikutnya. Bawah: sisa jarak, rombongan, SOS.</span></figcaption></figure>
+
+<!-- 3. SOS -->
+<figure><div class="ph"><div class="map" id="m3"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(rgba(255,59,48,.18),rgba(255,59,48,0) 40%);pointer-events:none"></div>
+  <div class="abs gl pill" style="left:16px;top:54px;height:40px;padding:0 14px;gap:8px;font-weight:800;font-size:14px;color:#B4231B"><span style="width:8px;height:8px;border-radius:4px;background:#FF3B30"></span>1 SOS aktif</div>
+  <div class="abs" style="left:12px;right:12px;bottom:22px;background:#fff;border-radius:36px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.2)">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#FF3B30"><span style="width:10px;height:10px;border-radius:5px;background:#FF3B30"></span>SOS · 1 menit lalu</span>
+      <span class="num" style="font-size:15px;color:#666">−800 m</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:14px">
+      <div class="av" style="width:60px;height:60px;font-size:18px;background:#2F6BFF;border-color:#FF3B30">DM</div>
+      <div><div style="font-family:'Space Grotesk';font-size:34px;font-weight:600;letter-spacing:-1.2px;line-height:1">Dimas</div><div style="font-size:17px;font-weight:700;color:#444;margin-top:4px">Ban bocor</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:18px;background:#F3F3F1;font-size:14px;font-weight:700;color:#333"><div class="av" style="width:30px;height:30px;font-size:10px;background:#0F766E;border-width:0">YG</div>Yoga (sweeper) menuju · 2 menit</div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:16px">
+      <button style="height:64px;border-radius:22px;background:#FF3B30;color:#fff;font-size:17px;font-weight:800">Arahkan ke sana</button>
+      <button style="height:64px;border-radius:22px;background:#111;color:#fff;font-size:17px;font-weight:800">Tangani</button>
+    </div>
+  </div>
+</div><figcaption>3 · SOS masuk<span>Peta otomatis zoom ke pengirim. Satu kartu, dua aksi.</span></figcaption></figure>
+
+<!-- 4. ROMBONGAN -->
+<figure><div class="ph" style="background:#ECECEA">
+  <div class="abs" style="left:24px;right:24px;top:58px;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex"><div class="av" style="width:40px;height:40px;font-size:12px;background:#FF6A13">RC</div><div class="av" style="width:40px;height:40px;font-size:12px;background:#2F6BFF;margin-left:-10px">DM</div><div class="av" style="width:40px;height:40px;font-size:12px;background:#8B5CF6;margin-left:-10px">SR</div><div class="av" style="width:40px;height:40px;font-size:12px;background:#0F766E;margin-left:-10px">YG</div><div class="av" style="width:40px;height:40px;font-size:12px;background:#C2410C;margin-left:-10px">AN</div></div>
+    <button class="ic" aria-label="Tutup" style="background:#fff;width:48px;height:48px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="abs" style="left:24px;top:126px;font-family:'Space Grotesk';font-size:40px;font-weight:500;letter-spacing:-1.5px">Rombongan</div>
+  <div class="abs" style="left:20px;right:20px;top:196px;display:flex;flex-direction:column;gap:10px">
+    <div class="row-r" style="background:#fff"><div><div style="font-size:12px;font-weight:700;color:#777">ROAD CAPTAIN</div><div style="font-size:19px;font-weight:700">Raka</div></div><div class="num" style="font-size:38px">+300<span style="font-size:16px"> m</span></div></div>
+    <div class="row-r" style="background:#111;color:#fff"><div><div style="font-size:12px;font-weight:700;color:#aaa">KAMU</div><div style="font-size:19px;font-weight:700">Posisi 2</div></div><div class="num" style="font-size:38px">0<span style="font-size:16px"> m</span></div></div>
+    <div class="row-r" style="background:#fff"><div><div style="font-size:12px;font-weight:700;color:#777">ANGGOTA</div><div style="font-size:19px;font-weight:700">Andi</div></div><div class="num" style="font-size:38px">−150<span style="font-size:16px"> m</span></div></div>
+    <div class="row-r" style="background:#fff"><div><div style="font-size:12px;font-weight:700;color:#777">SWEEPER</div><div style="font-size:19px;font-weight:700">Yoga</div></div><div class="num" style="font-size:38px">−400<span style="font-size:16px"> m</span></div></div>
+    <div class="row-r" style="background:#FFF4D6;outline:2px solid #F5B400"><div><div style="font-size:12px;font-weight:800;color:#8A6100">TERTINGGAL</div><div style="font-size:19px;font-weight:700">Sari</div></div><div class="num" style="font-size:38px;color:#8A6100">−1,4<span style="font-size:16px"> km</span></div></div>
+  </div>
+  <div class="abs" style="left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:6px">
+    <button class="ic" aria-label="Peta" style="width:60px;height:60px;background:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="ic" aria-label="Daftar" style="width:60px;height:60px;background:#111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div><figcaption>4 · Rombongan<span>Tipografi besar ala referensi World Time: jarak tiap rider sebagai angka utama.</span></figcaption></figure>
+
+</div>
+<script>
+const R = [[106.84551, -6.64529], [106.84548, -6.6452], [106.84547, -6.64513], [106.84547, -6.64511], [106.84548, -6.6451], [106.84548, -6.64507], [106.84555, -6.64511], [106.84563, -6.64512], [106.8457, -6.64513], [106.84579, -6.64517], [106.84587, -6.64525], [106.84593, -6.64527], [106.84599, -6.64528], [106.8462, -6.64539], [106.84639, -6.64547], [106.84655, -6.64555], [106.84669, -6.64561], [106.84683, -6.64568], [106.84693, -6.6457], [106.84702, -6.64574], [106.84713, -6.64582], [106.84719, -6.64586], [106.84726, -6.64588], [106.84737, -6.64599], [106.8474, -6.64612], [106.84745, -6.64631], [106.8475, -6.64642], [106.84756, -6.64655], [106.84769, -6.64674], [106.84783, -6.64694], [106.84801, -6.64721], [106.84807, -6.64729], [106.84812, -6.64738], [106.84813, -6.64743], [106.84813, -6.64745], [106.84812, -6.64749], [106.84811, -6.64755], [106.84806, -6.64765], [106.84811, -6.64771], [106.84815, -6.64775], [106.84816, -6.6478], [106.84818, -6.64787], [106.8482, -6.64797], [106.84821, -6.64803], [106.84821, -6.64812], [106.8482, -6.64827], [106.84819, -6.64842], [106.84819, -6.64851], [106.84817, -6.64858], [106.84814, -6.64867], [106.8481, -6.64877], [106.84803, -6.64892], [106.848, -6.649], [106.84801, -6.64909], [106.84805, -6.6492], [106.84807, -6.64931], [106.84808, -6.64941], [106.84806, -6.64955], [106.84803, -6.64975], [106.84802, -6.64992], [106.84801, -6.65006], [106.84798, -6.65031], [106.84798, -6.65053], [106.84797, -6.65064], [106.84795, -6.65076], [106.84792, -6.65092], [106.8479, -6.65108], [106.84787, -6.65129], [106.84783, -6.65146], [106.84779, -6.6516], [106.84774, -6.65178], [106.84767, -6.65206], [106.84763, -6.65227], [106.84755, -6.65254], [106.8475, -6.65266], [106.8473, -6.65289], [106.84697, -6.65321], [106.84651, -6.6536], [106.84639, -6.65367], [106.8461, -6.65384], [106.84634, -6.65434], [106.84645, -6.65456], [106.84654, -6.65472], [106.84662, -6.65479], [106.84691, -6.65527], [106.84701, -6.6553], [106.8471, -6.6553], [106.84717, -6.65527], [106.84723, -6.65521], [106.84743, -6.65457], [106.84771, -6.6536], [106.84772, -6.65357], [106.84775, -6.65355], [106.84777, -6.65355], [106.8478, -6.65356], [106.84782, -6.65358], [106.84783, -6.65361], [106.84763, -6.65431], [106.84732, -6.65562], [106.84737, -6.65585], [106.84761, -6.6562], [106.84812, -6.65678], [106.84821, -6.65695], [106.84841, -6.6572], [106.8491, -6.65788], [106.84997, -6.65868], [106.85119, -6.65975], [106.85168, -6.66018], [106.85232, -6.66072], [106.85282, -6.66119], [106.85316, -6.66152], [106.85344, -6.66179], [106.85427, -6.66261], [106.85453, -6.66283], [106.85479, -6.66299], [106.85499, -6.66308], [106.85518, -6.66314], [106.85538, -6.66319], [106.85553, -6.6632], [106.85575, -6.6632], [106.85597, -6.66315], [106.85614, -6.66307], [106.85634, -6.66295], [106.85653, -6.66278], [106.85672, -6.66258], [106.85681, -6.66244], [106.85687, -6.66229], [106.8569, -6.66214], [106.85692, -6.66199], [106.85694, -6.66149], [106.85696, -6.66108], [106.85695, -6.66063], [106.85697, -6.66026], [106.85703, -6.65998], [106.85713, -6.65962], [106.85737, -6.65917], [106.85777, -6.65845], [106.85824, -6.65772], [106.85856, -6.65715], [106.85886, -6.65644], [106.85897, -6.65594], [106.85896, -6.65587], [106.85897, -6.65578], [106.85908, -6.65545], [106.85925, -6.65535], [106.85974, -6.65527], [106.86016, -6.65521], [106.8608, -6.65511], [106.86098, -6.65506], [106.86138, -6.65495], [106.86242, -6.65469], [106.86329, -6.65448], [106.86399, -6.65438], [106.86415, -6.65433], [106.8644, -6.65422], [106.86483, -6.65399], [106.86528, -6.65373], [106.86539, -6.65368], [106.86567, -6.65357], [106.86601, -6.65348], [106.86644, -6.65341], [106.86685, -6.65333], [106.86716, -6.65334], [106.86768, -6.65338], [106.86778, -6.65333], [106.86804, -6.6532], [106.86876, -6.65256], [106.86893, -6.65242], [106.86906, -6.65236], [106.86914, -6.65236], [106.8693, -6.65234], [106.8696, -6.65238], [106.86999, -6.65247], [106.87073, -6.65265], [106.87131, -6.65275], [106.87152, -6.65282], [106.87179, -6.65294], [106.87217, -6.65317], [106.87242, -6.65334], [106.87263, -6.65344], [106.87291, -6.65356], [106.87364, -6.65382], [106.87417, -6.65401], [106.87457, -6.65414], [106.87483, -6.65415], [106.87507, -6.65409], [106.87552, -6.65396], [106.87596, -6.65384], [106.87613, -6.65384], [106.87637, -6.6539], [106.8769, -6.65409], [106.87729, -6.65418], [106.87744, -6.65418], [106.87766, -6.65413], [106.87842, -6.65381], [106.87852, -6.65373], [106.87861, -6.65363], [106.87869, -6.65351], [106.87891, -6.65309], [106.87907, -6.65298], [106.87947, -6.65286], [106.88016, -6.65268], [106.88049, -6.6526], [106.88075, -6.65253], [106.88171, -6.65233], [106.88234, -6.65222], [106.88275, -6.65215], [106.88297, -6.65211], [106.88315, -6.65207], [106.88391, -6.65187], [106.88465, -6.65167], [106.88523, -6.65153], [106.88578, -6.65142], [106.88617, -6.65141], [106.88658, -6.65151], [106.88685, -6.6516], [106.88742, -6.65179], [106.88762, -6.65178], [106.8881, -6.65165], [106.8882, -6.65162], [106.88874, -6.65148], [106.88936, -6.65135], [106.88978, -6.65126], [106.89028, -6.65116], [106.89101, -6.65101], [106.89125, -6.65096], [106.89186, -6.65085], [106.89218, -6.65079], [106.89254, -6.65073], [106.89265, -6.65071], [106.89283, -6.65068], [106.89367, -6.65056], [106.89426, -6.65051], [106.89478, -6.65046], [106.8956, -6.65039], [106.8958, -6.65038], [106.89628, -6.65034], [106.89657, -6.65031], [106.8971, -6.65026], [106.89777, -6.6502], [106.89854, -6.65015], [106.8991, -6.6501], [106.89946, -6.65007], [106.90071, -6.64996], [106.90094, -6.64994], [106.90145, -6.64991], [106.90212, -6.64984], [106.90257, -6.64983], [106.90293, -6.64985], [106.90359, -6.65008], [106.90407, -6.65028], [106.90469, -6.65053], [106.90557, -6.65087], [106.90703, -6.65144], [106.90716, -6.65149], [106.90781, -6.65174], [106.90852, -6.652], [106.9097, -6.65245], [106.90986, -6.65257], [106.90994, -6.65267], [106.90999, -6.65277], [106.91002, -6.65314], [106.91003, -6.65377], [106.91004, -6.65386], [106.91011, -6.65405], [106.91032, -6.65454], [106.91041, -6.65469], [106.91086, -6.65524], [106.9111, -6.65555], [106.91189, -6.65669], [106.91225, -6.65721], [106.91258, -6.65762], [106.91268, -6.65772], [106.91311, -6.65807], [106.91331, -6.65824], [106.91374, -6.65855], [106.91396, -6.65872], [106.91438, -6.65906], [106.91475, -6.65936], [106.91585, -6.6602], [106.91676, -6.66089], [106.91811, -6.66193], [106.9183, -6.66207], [106.91894, -6.66258], [106.9194, -6.66293], [106.92039, -6.66371], [106.92085, -6.66413], [106.92154, -6.66484], [106.92236, -6.6657], [106.92304, -6.66633], [106.92417, -6.66732], [106.92486, -6.66795], [106.92524, -6.66829], [106.92556, -6.66857], [106.92604, -6.66904], [106.92612, -6.66916], [106.92628, -6.66947], [106.92653, -6.67005], [106.92671, -6.67051], [106.92698, -6.67117], [106.92741, -6.67224], [106.92773, -6.67305], [106.92787, -6.67339], [106.92814, -6.67408], [106.92825, -6.67437], [106.92868, -6.67543], [106.92875, -6.67563], [106.92905, -6.67637], [106.92926, -6.67691], [106.92956, -6.67766], [106.92989, -6.67848], [106.93011, -6.67892], [106.93023, -6.67908], [106.93047, -6.67928], [106.93076, -6.67945], [106.93103, -6.67951], [106.93174, -6.67965], [106.93198, -6.67977], [106.93228, -6.68], [106.93276, -6.68056], [106.93286, -6.68068], [106.9336, -6.68156], [106.93381, -6.68181], [106.93439, -6.68254], [106.93445, -6.68262], [106.93479, -6.68302], [106.93543, -6.68374], [106.93552, -6.68384], [106.93569, -6.68407], [106.93632, -6.68504], [106.93661, -6.68554], [106.93682, -6.68593], [106.93723, -6.68662], [106.93746, -6.68681], [106.93782, -6.68698], [106.93803, -6.68705], [106.93865, -6.68719], [106.93934, -6.68731], [106.93994, -6.68737], [106.94025, -6.68739], [106.94066, -6.68734], [106.94126, -6.68725], [106.94235, -6.68709], [106.94323, -6.68697], [106.94368, -6.68689], [106.94399, -6.68677], [106.94479, -6.68636], [106.94509, -6.68619], [106.94594, -6.68559], [106.94636, -6.68529], [106.94755, -6.68447], [106.94788, -6.68425], [106.94805, -6.68413], [106.94866, -6.68373], [106.94881, -6.68365], [106.9489, -6.68361], [106.94903, -6.68358], [106.94925, -6.68355], [106.94953, -6.68355], [106.9502, -6.6837], [106.95133, -6.68406], [106.95166, -6.68417], [106.95216, -6.68434], [106.95282, -6.68455], [106.95305, -6.68462], [106.95387, -6.68489], [106.95501, -6.68529], [106.95543, -6.68551], [106.95579, -6.68577], [106.95665, -6.68637], [106.95699, -6.68661], [106.95723, -6.68677], [106.95752, -6.68703], [106.95797, -6.68738], [106.95834, -6.68765], [106.95913, -6.68814], [106.95965, -6.68846], [106.95998, -6.68867], [106.96018, -6.68882], [106.96039, -6.68906], [106.96069, -6.68963], [106.96121, -6.69061], [106.96195, -6.69202], [106.96249, -6.69303], [106.96275, -6.6934], [106.96315, -6.69381], [106.96352, -6.69403], [106.96442, -6.69428], [106.9647, -6.69434], [106.96536, -6.69448], [106.96557, -6.6945], [106.96601, -6.6945], [106.96633, -6.69441], [106.96662, -6.69428], [106.96697, -6.69412], [106.96724, -6.69409], [106.9678, -6.69414], [106.96828, -6.69423], [106.96867, -6.69437], [106.96888, -6.69449], [106.96904, -6.69474], [106.96924, -6.69544], [106.96945, -6.69621], [106.96975, -6.6973], [106.96999, -6.69816], [106.9701, -6.69854], [106.97026, -6.69898], [106.97033, -6.69913], [106.97038, -6.69925], [106.97047, -6.69942], [106.97058, -6.69958], [106.9707, -6.6997], [106.97125, -6.70003], [106.97168, -6.70022], [106.97203, -6.70048], [106.97217, -6.70072], [106.97224, -6.70095], [106.97222, -6.70117], [106.97206, -6.70161], [106.97181, -6.70237], [106.97175, -6.7029], [106.97184, -6.70326], [106.97203, -6.70342], [106.97228, -6.70349], [106.97251, -6.70363], [106.97278, -6.7039], [106.97298, -6.70392], [106.97313, -6.70381], [106.97316, -6.70357], [106.97322, -6.70335], [106.97344, -6.70327], [106.97365, -6.70318], [106.9738, -6.70302], [106.97395, -6.70296], [106.97423, -6.70303], [106.97466, -6.70315], [106.97492, -6.70308], [106.97514, -6.70301], [106.97543, -6.70305], [106.97585, -6.7032], [106.97617, -6.70345], [106.97717, -6.7042], [106.97749, -6.70435], [106.97782, -6.70442], [106.97843, -6.70452], [106.97887, -6.70462], [106.97901, -6.70471], [106.97925, -6.705], [106.9795, -6.70559], [106.97971, -6.70598], [106.97987, -6.70608], [106.98006, -6.70608], [106.98022, -6.70596], [106.98043, -6.70575], [106.98051, -6.7056], [106.98051, -6.70542], [106.98032, -6.70507], [106.98027, -6.70478], [106.9804, -6.7046], [106.98056, -6.70456], [106.98094, -6.70456], [106.98192, -6.70476], [106.98226, -6.70484], [106.98239, -6.7048], [106.98253, -6.70467], [106.98261, -6.70454], [106.98267, -6.70434], [106.98264, -6.70406], [106.98193, -6.70337], [106.98109, -6.70268], [106.9809, -6.70247], [106.98088, -6.70227], [106.98102, -6.70218], [106.98136, -6.70209], [106.98172, -6.70196], [106.98187, -6.70179], [106.98195, -6.7016], [106.98196, -6.70142], [106.98175, -6.70094], [106.98145, -6.70037], [106.9815, -6.70019], [106.98164, -6.7001], [106.98187, -6.70009], [106.98232, -6.7001], [106.98317, -6.69995], [106.98375, -6.69987], [106.98403, -6.69991], [106.98457, -6.70013], [106.98485, -6.70021], [106.98507, -6.7002], [106.98524, -6.70009], [106.98556, -6.69966], [106.98555, -6.69949], [106.98543, -6.69913], [106.98548, -6.69897], [106.98563, -6.6989], [106.98577, -6.69893], [106.98641, -6.69951], [106.98651, -6.69974], [106.98655, -6.69994], [106.98653, -6.70013], [106.98628, -6.7008], [106.98629, -6.70093], [106.98635, -6.70104], [106.98643, -6.70109], [106.98657, -6.70109], [106.98671, -6.70104], [106.98683, -6.70097], [106.98692, -6.70086], [106.98708, -6.70051], [106.98711, -6.70036], [106.98709, -6.69935], [106.98706, -6.69918], [106.98697, -6.69886], [106.98701, -6.69877], [106.98733, -6.69864], [106.98756, -6.69855], [106.98768, -6.69843], [106.98775, -6.69825], [106.98779, -6.69778], [106.98785, -6.69766], [106.98795, -6.6976], [106.98805, -6.69759], [106.98816, -6.69761], [106.9885, -6.69779], [106.98867, -6.69796], [106.98886, -6.69837], [106.98904, -6.69889], [106.98909, -6.69913], [106.98909, -6.69928], [106.989, -6.69941], [106.98852, -6.69977], [106.98847, -6.69991], [106.9885, -6.70006], [106.9886, -6.70018], [106.98879, -6.70022], [106.98949, -6.70018], [106.98989, -6.70021], [106.99015, -6.70029], [106.99035, -6.70045], [106.99045, -6.70064], [106.99052, -6.70088], [106.99053, -6.7011], [106.99048, -6.70148], [106.99058, -6.70169], [106.99074, -6.70179], [106.99093, -6.70176], [106.99108, -6.7016], [106.99112, -6.70136], [106.99112, -6.70102], [106.9912, -6.70091], [106.99148, -6.70083], [106.99165, -6.70076], [106.99198, -6.70059], [106.99231, -6.70049], [106.99246, -6.70041], [106.99254, -6.70027], [106.99257, -6.69994], [106.99263, -6.69982], [106.993, -6.6995], [106.99341, -6.69912], [106.99381, -6.69918], [106.99416, -6.69918], [106.99438, -6.69922], [106.99504, -6.69942], [106.99511, -6.69957], [106.99509, -6.69978], [106.99474, -6.70052], [106.99458, -6.70062], [106.99434, -6.70061], [106.99392, -6.70053], [106.9937, -6.70061], [106.99357, -6.70071], [106.99318, -6.7013], [106.99314, -6.70148], [106.9932, -6.70166], [106.99377, -6.70231], [106.99382, -6.70243], [106.99378, -6.70268], [106.99378, -6.7028], [106.99397, -6.70309]];
+const at = f => R[Math.min(R.length-1, Math.floor(f*(R.length-1)))];
+function bearing(f){const a=at(f),b=at(Math.min(1,f+0.02));const y=Math.sin((b[0]-a[0])*Math.PI/180)*Math.cos(b[1]*Math.PI/180);const x=Math.cos(a[1]*Math.PI/180)*Math.sin(b[1]*Math.PI/180)-Math.sin(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.cos((b[0]-a[0])*Math.PI/180);return (Math.atan2(y,x)*180/Math.PI+360)%360;}
+const riders = [
+  {id:'RC',c:'#FF6A13',f:.36,lb:'Raka · +300 m'},
+  {id:'ME',f:.33},
+  {id:'AN',c:'#C2410C',f:.31},
+  {id:'DM',c:'#2F6BFF',f:.28,lb:'Dimas'},
+  {id:'YG',c:'#0F766E',f:.27,lb:'Yoga · sweeper'},
+  {id:'SR',c:'#8B5CF6',f:.21,lb:'Sari · tertinggal',warn:true},
+];
+function mk(r, sos){
+  const el=document.createElement('div');
+  if(r.id==='ME'){el.className='me';el.innerHTML='<i><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z" fill="#fff"/></svg></i>';return el;}
+  el.className='mk';
+  const isSos = sos && r.id==='DM';
+  const lbStyle = isSos?'background:#FF3B30;color:#fff':(r.warn?'background:#F5B400;color:#111':'background:rgba(255,255,255,.85);color:#111;backdrop-filter:blur(10px)');
+  el.innerHTML=(r.lb||isSos?`<div class="lb" style="${lbStyle}">${isSos?'SOS · Dimas':r.lb}</div>`:'')+`<div class="${isSos?'sosmk':''}"><div class="pin" style="position:relative;background:${isSos?'#FF3B30':r.c}">${r.id}</div></div><div class="stick"></div>`;
+  return el;
+}
+function make(id,opt){
+  const m=new maplibregl.Map({container:id,style:'https://tiles.openfreemap.org/styles/liberty',center:opt.center,zoom:opt.zoom,pitch:opt.pitch||0,bearing:opt.bearing||0,interactive:false,attributionControl:false});
+  if(opt.pad) m.setPadding(opt.pad);
+  if(opt.fit){const lons=R.map(c=>c[0]),lats=R.map(c=>c[1]);m.fitBounds([[Math.min(...lons),Math.min(...lats)],[Math.max(...lons),Math.max(...lats)]],{padding:opt.fit,duration:0});}
+  m.on('load',()=>{
+    m.addSource('r',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:R}}});
+    m.addLayer({id:'rc',type:'line',source:'r',paint:{'line-color':'#fff','line-width':opt.lw+6},layout:{'line-cap':'round','line-join':'round'}});
+    m.addLayer({id:'rl',type:'line',source:'r',paint:{'line-color':'#111','line-width':opt.lw},layout:{'line-cap':'round','line-join':'round'}});
+    if(opt.done){m.addSource('d',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:R.slice(0,Math.floor(opt.done*R.length))}}});
+      m.addLayer({id:'dl',type:'line',source:'d',paint:{'line-color':'#FF6A13','line-width':opt.lw},layout:{'line-cap':'round','line-join':'round'}});}
+    (opt.riders||[]).forEach(r=>new maplibregl.Marker({element:mk(r,opt.sos),anchor:r.id==='ME'?'center':'bottom',pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat(at(r.f)).addTo(m));
+  });
+}
+make('m1',{center:at(.42),zoom:11.6,fit:{top:130,bottom:420,left:40,right:40},lw:5,riders:riders.filter(r=>['RC','DM','SR','YG'].includes(r.id)).map(r=>({...r,lb:null})),});
+make('m2',{center:at(.335),zoom:15.4,pad:{top:120,bottom:0,left:0,right:0},pitch:58,bearing:bearing(.33),lw:9,done:.33,riders});
+make('m3',{center:at(.28),zoom:15.4,pad:{top:0,bottom:420,left:0,right:0},pitch:40,bearing:bearing(.29),lw:8,done:.33,riders,sos:true});
+</script>
+</body>
+</html>

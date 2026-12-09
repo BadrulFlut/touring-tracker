@@ -1,0 +1,56 @@
+{
+  "project_info": {
+    "project_number": "1034985532220",
+    "firebase_url": "https://b-gang-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "b-gang",
+    "storage_bucket": "b-gang.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1034985532220:android:c1a634d67db7cb3bab4c39",
+        "android_client_info": {
+          "package_name": "id.touring.touring_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1034985532220-fe0ac1tl2aubue1306dctdr1pupnlp1o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.touring.touring_tracker",
+            "certificate_hash": "e262da3f1027aef2e2f34a323f2018077d704254"
+          }
+        },
+        {
+          "client_id": "1034985532220-r1mua44769lhh1kactn3vlphfuoi98ra.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.touring.touring_tracker",
+            "certificate_hash": "f0ca2c44207378a67b9a243fc5781ac233923810"
+          }
+        },
+        {
+          "client_id": "1034985532220-tthgbm3bblbmrrlddfputn5o7v31mv5g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCR1zP71R5WIniztz21kw0JT3NMWRHBjXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1034985532220-tthgbm3bblbmrrlddfputn5o7v31mv5g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

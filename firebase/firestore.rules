@@ -1,0 +1,102 @@
+rules_version = '2';
+
+// DRAFT — uji dengan Firebase Emulator sebelum dipakai di produksi.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function added(field) {
+      return request.resource.data[field].toSet().difference(resource.data[field].toSet());
+    }
+    function removed(field) {
+      return resource.data[field].toSet().difference(request.resource.data[field].toSet());
+    }
+    function group(id) { return get(/databases/$(database)/documents/groups/$(id)).data; }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && userId == uid();
+    }
+
+    // Kode undangan: bisa di-get kalau tahu kodenya, tidak bisa di-list.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.createdBy == uid()
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId)).data.ownerId == uid();
+    }
+
+    match /groups/{groupId} {
+      allow get: if signedIn();
+      allow list: if signedIn() && (uid() in resource.data.memberIds || resource.data.visibility == 'public');
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.adminIds == [uid()]
+        && request.resource.data.memberIds == [uid()];
+      allow update: if signedIn() && (
+        // admin mengelola grup (pemilik tidak bisa diganti dari client)
+        (uid() in resource.data.adminIds && request.resource.data.ownerId == resource.data.ownerId)
+        // gabung sendiri
+        || (changed().hasOnly(['memberIds']) && added('memberIds') == [uid()].toSet() && removed('memberIds').size() == 0)
+        // keluar sendiri
+        || (changed().hasOnly(['memberIds', 'adminIds']) && removed('memberIds') == [uid()].toSet()
+            && added('memberIds').size() == 0 && added('adminIds').size() == 0)
+      );
+      allow delete: if signedIn() && resource.data.ownerId == uid();
+    }
+
+    match /tourings/{touringId} {
+      allow read: if signedIn() && (
+        resource.data.visibility == 'public'
+        || uid() in resource.data.participantIds
+        || uid() in group(resource.data.groupId).memberIds
+      );
+      allow create: if signedIn()
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.adminIds == [uid()]
+        && uid() in group(request.resource.data.groupId).adminIds;
+      allow update: if signedIn() && (
+        uid() in resource.data.adminIds
+        // ikut / batal ikut sendiri
+        || (changed().hasOnly(['participantIds', 'roles'])
+            && (added('participantIds') == [uid()].toSet() || removed('participantIds') == [uid()].toSet())
+            && request.resource.data.roles.diff(resource.data.roles).affectedKeys().hasOnly([uid()]))
+      );
+      allow delete: if signedIn() && uid() in resource.data.adminIds;
+
+      // Geometri rute: dibaca semua yang boleh membaca touring, ditulis admin touring.
+      match /route/{doc} {
+        function touring() { return get(/databases/$(database)/documents/tourings/$(touringId)).data; }
+        allow read: if signedIn() && (
+          touring().visibility == 'public'
+          || uid() in touring().participantIds
+          || uid() in group(touring().groupId).memberIds
+        );
+        allow write: if signedIn() && uid() in touring().adminIds;
+      }
+
+      // SOS anggota. Notifikasi dikirim Cloud Function onSosCreated (penerima: touring.sosTargets).
+      match /sos/{sosId} {
+        function touring() { return get(/databases/$(database)/documents/tourings/$(touringId)).data; }
+        function inTouring() {
+          return uid() in touring().participantIds || uid() in group(touring().groupId).memberIds;
+        }
+        allow read: if signedIn() && inTouring();
+        allow create: if signedIn() && inTouring()
+          && request.resource.data.uid == uid()
+          && request.resource.data.status == 'active'
+          && !('recipientIds' in request.resource.data);
+        // Tandai sudah ditangani: pengirim, admin touring/grup, atau salah satu penerima.
+        allow update: if signedIn() && resource.data.status == 'active'
+          && changed().hasOnly(['status', 'resolvedBy', 'resolvedByName', 'resolvedAt'])
+          && request.resource.data.status == 'resolved'
+          && request.resource.data.resolvedBy == uid()
+          && (resource.data.uid == uid()
+              || uid() in touring().adminIds
+              || uid() in group(touring().groupId).adminIds
+              || uid() in resource.data.get('recipientIds', []));
+      }
+    }
+  }
+}

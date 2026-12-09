@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "access": {
+      "$touringId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+        ".write": "auth != null && ((!data.exists() && newData.child('admins').child(auth.uid).val() === true) || data.child('admins').child(auth.uid).val() === true)",
+        "members": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid"
+          }
+        }
+      }
+    },
+    "live": {
+      "$touringId": {
+        ".read": "auth != null && root.child('access').child($touringId).child('members').child(auth.uid).exists()",
+        ".write": "auth != null && root.child('access').child($touringId).child('admins').child(auth.uid).val() === true",
+        "$uid": {
+          ".write": "auth != null && $uid === auth.uid && root.child('access').child($touringId).child('members').child(auth.uid).exists()",
+          ".validate": "newData.val() === null || newData.hasChildren(['lat', 'lng', 'ts'])"
+        }
+      }
+    }
+  }
+}
