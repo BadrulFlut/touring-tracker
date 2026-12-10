@@ -144,10 +144,10 @@ class IntercomChip extends ConsumerWidget {
       label = 'Interkom mati';
       dot = const Color(0xFF9A9A96);
     } else if (st.peers.isEmpty) {
-      label = st.nearby > 0 ? 'Menyambung ${st.nearby}…' : 'Mencari rider terdekat';
+      label = st.nearby > 0 ? 'Menyambung ${st.nearby}…' : 'Mencari rider…';
       dot = Ink2.warn;
     } else {
-      label = 'Interkom · ${st.peers.length} tersambung';
+      label = '${st.peers.length} rider tersambung';
       dot = Ink2.ok;
     }
     return GestureDetector(
@@ -160,7 +160,7 @@ class IntercomChip extends ConsumerWidget {
           children: [
             Icon(st.playing != null ? Icons.volume_up_rounded : Icons.settings_input_antenna_rounded, size: 18, color: dot),
             const SizedBox(width: 8),
-            Text(label, style: ui2(size: 14, weight: FontWeight.w800)),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ui2(size: 14, weight: FontWeight.w800))),
           ],
         ),
       ),

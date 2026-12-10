@@ -667,7 +667,7 @@ class _RideHud extends StatelessWidget {
       _ when off => (
         Icons.wrong_location_rounded,
         'Keluar rute',
-        '${progress!.offRouteM.round()} m dari jalur rombongan',
+        '${metersLabel(progress!.offRouteM)} dari jalur rombongan',
       ),
       _ => (Icons.straight_rounded, 'Di jalur', destination == null ? 'Ikuti garis hitam' : 'menuju $destination'),
     };
