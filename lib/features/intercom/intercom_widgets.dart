@@ -207,6 +207,17 @@ class _IntercomSheet extends ConsumerWidget {
                   title: Text(p.name, style: ui2(size: 15, weight: FontWeight.w700)),
                 ),
             const SizedBox(height: 14),
+            Text('DIAGNOSA', style: ui2(size: 12, weight: FontWeight.w800, color: Ink2.muted)),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: Ink2.soft, borderRadius: BorderRadius.circular(16)),
+              child: Text(
+                st.diag.isEmpty ? 'Belum ada catatan.' : st.diag.join('\n'),
+                style: ui2(size: 12.5, weight: FontWeight.w600, height: 1.5),
+              ),
+            ),
+            const SizedBox(height: 14),
             Text('RIWAYAT', style: ui2(size: 12, weight: FontWeight.w800, color: Ink2.muted)),
             const SizedBox(height: 8),
             if (st.events.isEmpty)

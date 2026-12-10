@@ -7,6 +7,7 @@ import com.google.android.gms.nearby.connection.AdvertisingOptions
 import com.google.android.gms.nearby.connection.ConnectionInfo
 import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback
 import com.google.android.gms.nearby.connection.ConnectionResolution
+import com.google.android.gms.nearby.connection.ConnectionsStatusCodes
 import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo
 import com.google.android.gms.nearby.connection.DiscoveryOptions
 import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback
@@ -45,6 +46,8 @@ class IntercomMesh(private val context: Context) {
         val playing: String? = null,
         val events: List<Event> = emptyList(),
         val error: String? = null,
+        /** Catatan diagnosa singkat untuk pengujian (terbaru di atas). */
+        val diag: List<String> = emptyList(),
     ) {
         fun toMap() = mapOf(
             "active" to active,
@@ -57,6 +60,7 @@ class IntercomMesh(private val context: Context) {
                 mapOf("id" to it.id, "name" to it.name, "durationMs" to it.durationMs, "at" to it.at, "hops" to it.hops, "mine" to it.mine)
             },
             "error" to error,
+            "diag" to diag,
         )
     }
 
@@ -83,6 +87,33 @@ class IntercomMesh(private val context: Context) {
         _state.value = _state.value.f()
     }
 
+    private fun diag(line: String) {
+        Log.i(TAG, line)
+        val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+        update { copy(diag = (listOf("$t  $line") + diag).take(30)) }
+    }
+
+    private fun describe(e: Exception): String {
+        val code = (e as? com.google.android.gms.common.api.ApiException)?.statusCode
+        val name = code?.let { com.google.android.gms.nearby.connection.ConnectionsStatusCodes.getStatusCodeString(it) }
+        return if (code != null) "$name ($code)" else (e.message ?: e.javaClass.simpleName)
+    }
+
+    private fun preflight() {
+        val bt = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter
+        if (bt == null) diag("Bluetooth tidak tersedia di perangkat ini")
+        else if (!bt.isEnabled) diag("⚠ Bluetooth MATI — nyalakan Bluetooth")
+        else diag("Bluetooth menyala")
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+        val locOn = if (android.os.Build.VERSION.SDK_INT >= 28) lm.isLocationEnabled
+            else lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)
+        if (!locOn) diag("⚠ Lokasi/GPS MATI — banyak HP butuh lokasi menyala untuk mencari perangkat")
+        val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+        if (wifi != null && !wifi.isWifiEnabled) diag("Wi-Fi mati (opsional, mempercepat transfer)")
+        val missing = IntercomPermissions.missing(context)
+        if (missing.isNotEmpty()) diag("⚠ Izin belum ada: ${missing.joinToString { it.substringAfterLast('.') }}")
+    }
+
     private fun publishPeers() = update { copy(peers = connected.values.toList(), nearby = found.size) }
 
     // ---------------------------------------------------------------- lifecycle
@@ -94,11 +125,15 @@ class IntercomMesh(private val context: Context) {
         this.uid = uid
         this.name = name.take(40)
         update { State(active = true, touringId = touringId, events = events) }
+        diag("Mulai · touring ${touringId.take(6)}… · ${this.name}")
+        preflight()
         val info = "tt1|$touringId|$uid|${this.name}".toByteArray()
         client.startAdvertising(info, serviceId, lifecycle, AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
-            .addOnFailureListener { fail("Gagal mengiklankan: ${it.message}") }
+            .addOnSuccessListener { diag("Mengiklankan diri ✓") }
+            .addOnFailureListener { fail("Gagal mengiklankan: ${describe(it)}") }
         client.startDiscovery(serviceId, discovery, DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).build())
-            .addOnFailureListener { fail("Gagal mencari HP lain: ${it.message}") }
+            .addOnSuccessListener { diag("Mencari HP lain ✓") }
+            .addOnFailureListener { fail("Gagal mencari HP lain: ${describe(it)}") }
         Log.i(TAG, "start touring=$touringId uid=$uid")
     }
 
@@ -118,7 +153,7 @@ class IntercomMesh(private val context: Context) {
     }
 
     private fun fail(message: String) {
-        Log.w(TAG, message)
+        diag("✗ $message")
         update { copy(error = message) }
     }
 
@@ -165,20 +200,34 @@ class IntercomMesh(private val context: Context) {
 
     private fun parseInfo(endpointId: String, raw: String): Peer? {
         val parts = raw.split('|', limit = 4)
-        if (parts.size < 4 || parts[0] != "tt1" || parts[1] != touringId) return null
+        if (parts.size < 4 || parts[0] != "tt1") {
+            diag("Abaikan perangkat tak dikenal ($endpointId)")
+            return null
+        }
+        if (parts[1] != touringId) {
+            diag("Terlihat ${parts[3]}, tapi di touring lain (${parts[1].take(6)}…) — harus touring yang sama")
+            return null
+        }
+        if (parts[2] == uid) {
+            diag("Terlihat HP dengan akun yang SAMA (${parts[3]}) — pakai akun berbeda")
+            return null
+        }
         return Peer(endpointId, parts[2], parts[3])
     }
 
     private val discovery = object : EndpointDiscoveryCallback() {
         override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
             val peer = parseInfo(endpointId, String(info.endpointInfo)) ?: return
-            if (peer.uid == uid) return
             found[endpointId] = peer
             publishPeers()
+            diag("Menemukan ${peer.name}")
             // Hanya satu sisi yang meminta koneksi.
             if (uid < peer.uid && endpointId !in connected) {
+                diag("Meminta sambungan ke ${peer.name}…")
                 client.requestConnection("tt1|$touringId|$uid|$name".toByteArray(), endpointId, lifecycle)
-                    .addOnFailureListener { Log.w(TAG, "requestConnection $endpointId: ${it.message}") }
+                    .addOnFailureListener { diag("✗ Minta sambungan ke ${peer.name}: ${describe(it)}") }
+            } else {
+                diag("Menunggu ${peer.name} menyambung…")
             }
         }
 
@@ -190,24 +239,31 @@ class IntercomMesh(private val context: Context) {
 
     private val lifecycle = object : ConnectionLifecycleCallback() {
         override fun onConnectionInitiated(endpointId: String, info: ConnectionInfo) {
-            val peer = parseInfo(endpointId, info.endpointName)
+            // Identitas dikirim sebagai bytes (endpointInfo); endpointName bisa kosong.
+            val peer = parseInfo(endpointId, String(info.endpointInfo))
             if (peer == null) {
                 client.rejectConnection(endpointId)
                 return
             }
             found[endpointId] = peer
+            diag("Sambungan masuk dari ${peer.name}, menerima…")
             client.acceptConnection(endpointId, payloads)
+                .addOnFailureListener { diag("✗ Terima sambungan ${peer.name}: ${describe(it)}") }
         }
 
         override fun onConnectionResult(endpointId: String, resolution: ConnectionResolution) {
+            val who = found[endpointId]?.name ?: endpointId
             if (resolution.status.isSuccess) {
                 found[endpointId]?.let { connected[endpointId] = it }
-                Log.i(TAG, "tersambung $endpointId (${connected[endpointId]?.name})")
+                diag("Tersambung dengan $who ✓")
+            } else {
+                diag("✗ Gagal tersambung dengan $who: ${ConnectionsStatusCodes.getStatusCodeString(resolution.status.statusCode)}")
             }
             publishPeers()
         }
 
         override fun onDisconnected(endpointId: String) {
+            diag("Terputus dari ${connected[endpointId]?.name ?: endpointId}")
             connected.remove(endpointId)
             publishPeers()
         }

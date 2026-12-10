@@ -67,10 +67,13 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
 
   late final _intercom = ref.read(intercomRepositoryProvider);
 
-  /// Interkom menyala otomatis di mode riding kalau izinnya sudah pernah diberikan.
+  /// Interkom menyala otomatis di mode riding; izinnya diminta di sini (setelah izin lokasi)
+  /// supaya HP ini langsung terlihat oleh rider lain tanpa harus menekan tombol mik dulu.
   Future<void> _startIntercom() async {
     try {
-      if (await _intercom.granted()) await _intercom.start(widget.touringId);
+      var ok = await _intercom.granted();
+      if (!ok && mounted) ok = await _intercom.requestPermissions();
+      if (ok && mounted) await _intercom.start(widget.touringId);
     } catch (_) {
       // POC: kegagalan interkom tidak boleh mengganggu navigasi.
     }
@@ -498,7 +501,6 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   }
 
   Future<void> _startNavigation() async {
-    unawaited(_startIntercom());
     final mock = _mock;
     final status = mock != null ? null : await ref.read(trackingRepositoryProvider).requestPermissions();
     if (!mounted) return;
@@ -507,6 +509,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
           .showSnackBar(const SnackBar(content: Text('Izin lokasi diperlukan untuk navigasi.')));
       return;
     }
+    if (widget.ride) unawaited(_startIntercom());
     var first = true;
     _resyncMarkersSoon();
     setState(() {

@@ -34,6 +34,7 @@ class IntercomState {
     this.playing,
     this.events = const [],
     this.error,
+    this.diag = const [],
   });
 
   final bool active;
@@ -48,6 +49,9 @@ class IntercomState {
   final String? playing;
   final List<IntercomEvent> events;
   final String? error;
+
+  /// Catatan diagnosa koneksi (terbaru di atas).
+  final List<String> diag;
 
   static IntercomState fromRaw(Object? raw) {
     if (raw is! Map) return const IntercomState();
@@ -74,6 +78,7 @@ class IntercomState {
       playing: raw['playing'] as String?,
       events: events,
       error: raw['error'] as String?,
+      diag: (raw['diag'] as List? ?? const []).map((e) => '$e').toList(),
     );
   }
 }
