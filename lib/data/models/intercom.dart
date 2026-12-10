@@ -31,6 +31,7 @@ class IntercomState {
     this.peers = const [],
     this.nearby = 0,
     this.talking = false,
+    this.mic,
     this.playing,
     this.events = const [],
     this.error,
@@ -44,6 +45,9 @@ class IntercomState {
   /// HP dengan touring sama yang terlihat (belum tentu tersambung).
   final int nearby;
   final bool talking;
+
+  /// Mik yang dipakai saat bicara: nama earbuds/headset, null = mik HP.
+  final String? mic;
 
   /// Nama rider yang voice note-nya sedang diputar.
   final String? playing;
@@ -75,6 +79,7 @@ class IntercomState {
       peers: peers,
       nearby: (raw['nearby'] as num?)?.toInt() ?? 0,
       talking: raw['talking'] == true,
+      mic: raw['mic'] as String?,
       playing: raw['playing'] as String?,
       events: events,
       error: raw['error'] as String?,

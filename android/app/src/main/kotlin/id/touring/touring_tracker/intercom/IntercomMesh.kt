@@ -43,6 +43,8 @@ class IntercomMesh(private val context: Context) {
         val peers: List<Peer> = emptyList(),
         val nearby: Int = 0,
         val talking: Boolean = false,
+        /** Mik yang dipakai saat bicara: nama earbuds/headset, atau null = mik HP. */
+        val mic: String? = null,
         val playing: String? = null,
         val events: List<Event> = emptyList(),
         val error: String? = null,
@@ -55,6 +57,7 @@ class IntercomMesh(private val context: Context) {
             "peers" to peers.map { mapOf("uid" to it.uid, "name" to it.name) },
             "nearby" to nearby,
             "talking" to talking,
+            "mic" to mic,
             "playing" to playing,
             "events" to events.map {
                 mapOf("id" to it.id, "name" to it.name, "durationMs" to it.durationMs, "at" to it.at, "hops" to it.hops, "mine" to it.mine)
@@ -81,6 +84,7 @@ class IntercomMesh(private val context: Context) {
     private val done = mutableSetOf<Long>() // filePayloadId yang transfernya selesai
 
     private val recorder = VoiceRecorder(context)
+    private val btMic = BluetoothMic(context)
     private val player = VoicePlayer(context) { clip -> update { copy(playing = clip?.name) } }
 
     private fun update(f: State.() -> State) {
@@ -139,6 +143,7 @@ class IntercomMesh(private val context: Context) {
 
     fun stop() {
         recorder.cancel()
+        btMic.release()
         player.stopAll()
         runCatching { client.stopAdvertising() }
         runCatching { client.stopDiscovery() }
@@ -159,18 +164,26 @@ class IntercomMesh(private val context: Context) {
 
     // ---------------------------------------------------------------- bicara
 
-    fun startTalk() {
+    /** Mulai bicara: siapkan mik earbuds kalau ada (±0,5–2 dtk), lalu rekam. */
+    suspend fun startTalk() {
         if (!_state.value.active) return
         player.stopAll() // jangan terekam suara sendiri dari speaker
+        val mic = runCatching { btMic.acquire() }.getOrNull()
+        diag(if (mic != null) "Mik: $mic" else "Mik: HP (tidak ada earbuds/headset dengan mik)")
         runCatching { recorder.start() }
-            .onSuccess { update { copy(talking = true, error = null) } }
-            .onFailure { fail("Mikrofon tidak bisa dipakai: ${it.message}") }
+            .onSuccess { update { copy(talking = true, mic = mic, error = null) } }
+            .onFailure {
+                btMic.release()
+                fail("Mikrofon tidak bisa dipakai: ${it.message}")
+            }
     }
 
     /** Lepas tombol: kirim ke semua HP yang tersambung. Mengembalikan jumlah penerima langsung. */
     fun stopTalk(): Int {
-        update { copy(talking = false) }
-        val (file, ms) = recorder.stop() ?: return 0
+        update { copy(talking = false, mic = null) }
+        val rec = recorder.stop()
+        btMic.release()
+        val (file, ms) = rec ?: return 0
         val id = UUID.randomUUID().toString()
         seen += id
         addEvent(Event(id, name, ms, System.currentTimeMillis(), 0, mine = true))
@@ -181,7 +194,8 @@ class IntercomMesh(private val context: Context) {
 
     fun cancelTalk() {
         recorder.cancel()
-        update { copy(talking = false) }
+        btMic.release()
+        update { copy(talking = false, mic = null) }
     }
 
     private fun send(targets: List<String>, id: String, from: String, fromName: String, ms: Long, ttl: Int, file: File) {

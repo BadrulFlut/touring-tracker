@@ -31,28 +31,28 @@ class _Slide {
 
 const _slides = [
   _Slide(
-    'assets/images/onboarding/ob2.jpg',
+    'assets/images/onboarding/ob2.webp',
     'Rombongan live',
     'Touring bareng,\nsatu peta.',
     'Lihat seluruh rombongan bergerak langsung — dari road captain sampai sweeper.',
     Alignment(0, 0.2),
   ),
   _Slide(
-    'assets/images/onboarding/ob4.jpg',
+    'assets/images/onboarding/ob4.webp',
     'Posisi di rute',
     'Tahu siapa yang\ntertinggal.',
     'Jarak tiap rider dihitung di sepanjang rute. Yang tercecer langsung ketahuan.',
     Alignment(0.3, 0.3),
   ),
   _Slide(
-    'assets/images/onboarding/ob3.jpg',
+    'assets/images/onboarding/ob3.webp',
     'SOS',
     'Minta tolong cukup\nsekali tahan.',
     'Mogok, ban bocor, atau jatuh — lokasimu sampai ke rombongan dalam satu detik.',
     Alignment(0.2, 0),
   ),
   _Slide(
-    'assets/images/onboarding/ob1.jpg',
+    'assets/images/onboarding/ob1.webp',
     'Siap berangkat',
     'Rombongan utuh\nsampai tujuan.',
     'Masuk untuk membuat grup atau gabung dengan kode undangan teman.',

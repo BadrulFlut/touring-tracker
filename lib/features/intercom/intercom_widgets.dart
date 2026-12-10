@@ -35,6 +35,7 @@ class PushToTalkButton extends ConsumerStatefulWidget {
 class _PushToTalkButtonState extends ConsumerState<PushToTalkButton> with SingleTickerProviderStateMixin {
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
   bool _down = false;
+  bool _preparing = false;
   bool _recording = false;
   Timer? _ticker;
   int _seconds = 0;
@@ -56,7 +57,10 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton> with Single
       return;
     }
     HapticFeedback.mediumImpact();
+    setState(() => _preparing = true); // mik earbuds butuh sebentar untuk siap
     await ref.read(intercomRepositoryProvider).startTalk();
+    if (!mounted) return;
+    setState(() => _preparing = false);
     if (!_down) {
       // Dilepas sebelum perekam siap.
       await ref.read(intercomRepositoryProvider).cancelTalk();
@@ -90,6 +94,13 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton> with Single
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
+    final mic = ref.watch(intercomStateProvider).value?.mic;
+    final IconData icon = _recording ? (mic != null ? Icons.headset_mic_rounded : Icons.graphic_eq_rounded) : Icons.mic_rounded;
+    final String label = _preparing
+        ? 'Siap…'
+        : _recording
+            ? '0:${_seconds.toString().padLeft(2, '0')}'
+            : 'Tahan';
     return Listener(
       onPointerDown: (_) => _press(),
       onPointerUp: (_) => _release(),
@@ -101,7 +112,7 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton> with Single
           height: s,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: _recording ? Ink2.sos : Ink2.ink,
+            color: _recording ? Ink2.sos : (_preparing ? Ink2.accent : Ink2.ink),
             boxShadow: [
               BoxShadow(
                 color: (_recording ? Ink2.sos : Colors.black).withValues(alpha: _recording ? 0.25 + 0.2 * _pulse.value : 0.25),
@@ -116,11 +127,8 @@ class _PushToTalkButtonState extends ConsumerState<PushToTalkButton> with Single
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(_recording ? Icons.graphic_eq_rounded : Icons.mic_rounded, color: Colors.white, size: s * 0.36),
-            Text(
-              _recording ? '0:${_seconds.toString().padLeft(2, '0')}' : 'Tahan',
-              style: ui2(size: 12, weight: FontWeight.w800, color: Colors.white),
-            ),
+            Icon(icon, color: Colors.white, size: s * 0.36),
+            Text(label, style: ui2(size: 12, weight: FontWeight.w800, color: Colors.white)),
           ],
         ),
       ),

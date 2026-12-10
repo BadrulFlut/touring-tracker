@@ -27,6 +27,12 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // Kompres library native (.so) di dalam APK: file APK jauh lebih kecil untuk dibagikan
+    // (diekstrak saat dipasang). Tanpa ini, .so disimpan apa adanya dan APK membengkak.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
