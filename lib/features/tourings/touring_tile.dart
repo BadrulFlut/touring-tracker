@@ -78,7 +78,13 @@ class _Line extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: TextStyle(color: color), overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: color),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

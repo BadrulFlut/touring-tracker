@@ -12,9 +12,8 @@ Future<void> startSharing(BuildContext context, WidgetRef ref, String touringId)
   if (!status.location || !status.notification) status = await repo.requestPermissions();
   if (!context.mounted) return;
   if (!status.location) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Izin lokasi diperlukan untuk berbagi posisi.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Izin lokasi diperlukan untuk berbagi posisi.')));
     return;
   }
   if (!status.batteryOptimizationIgnored) {
@@ -30,13 +29,14 @@ Future<void> startSharing(BuildContext context, WidgetRef ref, String touringId)
 }
 
 String _vendorHint(String manufacturer) => switch (manufacturer.toLowerCase()) {
-      'xiaomi' || 'redmi' || 'poco' => 'Di HP Xiaomi, aktifkan juga "Autostart" dan pilih "No restrictions" di Battery saver.',
-      'oppo' || 'realme' || 'oneplus' => 'Di HP Oppo/Realme, izinkan "Auto launch" dan "Allow background activity".',
-      'vivo' || 'iqoo' => 'Di HP Vivo, izinkan "High background power consumption" dan Autostart.',
-      'samsung' => 'Di Samsung, keluarkan aplikasi dari daftar "Sleeping apps".',
-      _ => 'Beberapa HP juga punya pengaturan autostart terpisah.',
-    };
-
+  'xiaomi' ||
+  'redmi' ||
+  'poco' => 'Di HP Xiaomi, aktifkan juga "Autostart" dan pilih "No restrictions" di Battery saver.',
+  'oppo' || 'realme' || 'oneplus' => 'Di HP Oppo/Realme, izinkan "Auto launch" dan "Allow background activity".',
+  'vivo' || 'iqoo' => 'Di HP Vivo, izinkan "High background power consumption" dan Autostart.',
+  'samsung' => 'Di Samsung, keluarkan aplikasi dari daftar "Sleeping apps".',
+  _ => 'Beberapa HP juga punya pengaturan autostart terpisah.',
+};
 
 /// Penjelasan optimasi baterai, gaya lembar bawah aplikasi.
 class _BatterySheet extends StatelessWidget {
@@ -79,7 +79,9 @@ class _BatterySheet extends StatelessWidget {
                 children: [
                   const Icon(Icons.info_outline_rounded, size: 20, color: Ink2.ink),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(hint, style: ui2(size: 14, weight: FontWeight.w600, height: 1.4))),
+                  Expanded(
+                    child: Text(hint, style: ui2(size: 14, weight: FontWeight.w600, height: 1.4)),
+                  ),
                 ],
               ),
             ),
@@ -88,8 +90,14 @@ class _BatterySheet extends StatelessWidget {
               height: 60,
               child: FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                style: FilledButton.styleFrom(backgroundColor: Ink2.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                child: Text('Buka pengaturan baterai', style: ui2(size: 17, weight: FontWeight.w800, color: Colors.white)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Ink2.ink,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                child: Text(
+                  'Buka pengaturan baterai',
+                  style: ui2(size: 17, weight: FontWeight.w800, color: Colors.white),
+                ),
               ),
             ),
             const SizedBox(height: 10),

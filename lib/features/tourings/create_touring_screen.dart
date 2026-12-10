@@ -77,7 +77,9 @@ class _CreateTouringScreenState extends ConsumerState<CreateTouringScreen> {
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     final id = await runAction(
       context,
-      () => ref.read(touringRepositoryProvider).create(
+      () => ref
+          .read(touringRepositoryProvider)
+          .create(
             groupId: widget.groupId,
             name: _name.text.trim(),
             description: _description.text.trim(),
@@ -143,11 +145,17 @@ class _CreateTouringScreenState extends ConsumerState<CreateTouringScreen> {
             Row(
               children: [
                 Expanded(
-                  child: TextFormField(controller: _province, decoration: const InputDecoration(labelText: 'Provinsi')),
+                  child: TextFormField(
+                    controller: _province,
+                    decoration: const InputDecoration(labelText: 'Provinsi'),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: TextFormField(controller: _city, decoration: const InputDecoration(labelText: 'Kota/Kab.')),
+                  child: TextFormField(
+                    controller: _city,
+                    decoration: const InputDecoration(labelText: 'Kota/Kab.'),
+                  ),
                 ),
               ],
             ),

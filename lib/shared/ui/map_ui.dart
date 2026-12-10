@@ -98,7 +98,13 @@ class Glass extends StatelessWidget {
 
 /// Tombol bulat kaca (menu, kompas, tutup).
 class GlassIconButton extends StatelessWidget {
-  const GlassIconButton({super.key, required this.icon, required this.onPressed, required this.tooltip, this.size = 48});
+  const GlassIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    required this.tooltip,
+    this.size = 48,
+  });
   final Widget icon;
   final VoidCallback? onPressed;
   final String tooltip;
@@ -113,7 +119,11 @@ class GlassIconButton extends StatelessWidget {
         height: size,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(customBorder: const CircleBorder(), onTap: onPressed, child: Center(child: icon)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: Center(child: icon),
+          ),
         ),
       ),
     );
@@ -142,7 +152,14 @@ class MapCard extends StatelessWidget {
 
 /// Lingkaran inisial/foto dengan ring putih.
 class Avatar2 extends StatelessWidget {
-  const Avatar2({super.key, required this.name, this.photoUrl, this.color = Ink2.ink, this.size = 32, this.ring = Colors.white});
+  const Avatar2({
+    super.key,
+    required this.name,
+    this.photoUrl,
+    this.color = Ink2.ink,
+    this.size = 32,
+    this.ring = Colors.white,
+  });
   final String name;
   final String? photoUrl;
   final Color color;
@@ -191,7 +208,11 @@ class Avatar2 extends StatelessWidget {
                       errorBuilder: (_, _, _) => Center(child: _text(size - ringW * 2)),
                       frameBuilder: (_, child, frame, sync) => sync
                           ? child
-                          : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 220), child: child),
+                          : AnimatedOpacity(
+                              opacity: frame == null ? 0 : 1,
+                              duration: const Duration(milliseconds: 220),
+                              child: child,
+                            ),
                     ),
             ),
           ),
@@ -200,8 +221,10 @@ class Avatar2 extends StatelessWidget {
     );
   }
 
-  Widget _text(double inner) => Text(initials(name),
-      style: ui2(size: inner * 0.36, weight: FontWeight.w800, color: Colors.white, height: 1));
+  Widget _text(double inner) => Text(
+    initials(name),
+    style: ui2(size: inner * 0.36, weight: FontWeight.w800, color: Colors.white, height: 1),
+  );
 }
 
 /// Mengecil sedikit saat ditekan — umpan balik sentuh untuk tombol besar.
@@ -240,7 +263,13 @@ class _PressableState extends State<Pressable> {
 
 /// Muncul dengan geser + pudar, bisa diberi jeda untuk efek berurutan.
 class FadeSlideIn extends StatefulWidget {
-  const FadeSlideIn({super.key, required this.child, this.delay = Duration.zero, this.offset = const Offset(0, 24), this.duration = const Duration(milliseconds: 520)});
+  const FadeSlideIn({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.offset = const Offset(0, 24),
+    this.duration = const Duration(milliseconds: 520),
+  });
   final Widget child;
   final Duration delay;
   final Offset offset;
@@ -320,11 +349,18 @@ class _EmptyIllustrationState extends State<EmptyIllustration> with SingleTicker
           return Stack(
             alignment: Alignment.center,
             children: [
-              Container(width: s, height: s, decoration: BoxDecoration(shape: BoxShape.circle, color: Ink2.soft.withValues(alpha: 0.9))),
+              Container(
+                width: s,
+                height: s,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Ink2.soft.withValues(alpha: 0.9)),
+              ),
               Container(
                 width: s * (0.70 + 0.04 * pulse),
                 height: s * (0.70 + 0.04 * pulse),
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFDADAD5), width: 1.5)),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFDADAD5), width: 1.5),
+                ),
               ),
               Transform.translate(offset: o1, child: _dot(10, widget.accent)),
               Transform.translate(offset: o2, child: _dot(7, Ink2.ink)),
@@ -336,7 +372,13 @@ class _EmptyIllustrationState extends State<EmptyIllustration> with SingleTicker
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Ink2.ink,
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 12))],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.18),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
                   ),
                   child: Icon(widget.icon, color: Colors.white, size: s * 0.2),
                 ),
@@ -349,10 +391,14 @@ class _EmptyIllustrationState extends State<EmptyIllustration> with SingleTicker
   }
 
   Widget _dot(double d, Color c) => Container(
-        width: d,
-        height: d,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: c, border: Border.all(color: Colors.white, width: 2)),
-      );
+    width: d,
+    height: d,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: c,
+      border: Border.all(color: Colors.white, width: 2),
+    ),
+  );
 }
 
 /// Tumpukan avatar + sisa (+n).
@@ -385,8 +431,15 @@ class AvatarStack extends StatelessWidget {
                 width: size,
                 height: size,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Ink2.ink, border: Border.all(color: Colors.white, width: 2)),
-                child: Text('+$rest', style: ui2(size: size * 0.34, weight: FontWeight.w800, color: Colors.white)),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Ink2.ink,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Text(
+                  '+$rest',
+                  style: ui2(size: size * 0.34, weight: FontWeight.w800, color: Colors.white),
+                ),
               ),
             ),
         ],
@@ -397,11 +450,11 @@ class AvatarStack extends StatelessWidget {
 
 /// Warna per peran (konsisten di peta, kartu, dan daftar rombongan).
 Color roleColor(RiderRole role) => switch (role) {
-      RiderRole.roadCaptain => Ink2.accent,
-      RiderRole.sweeper => const Color(0xFF0F766E),
-      RiderRole.marshal => const Color(0xFF2F6BFF),
-      RiderRole.member => const Color(0xFF8B5CF6),
-    };
+  RiderRole.roadCaptain => Ink2.accent,
+  RiderRole.sweeper => const Color(0xFF0F766E),
+  RiderRole.marshal => const Color(0xFF2F6BFF),
+  RiderRole.member => const Color(0xFF8B5CF6),
+};
 
 const meColor = Ink2.ink;
 
@@ -419,7 +472,11 @@ class AppLogo extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(width: size, height: size, child: CustomPaint(painter: _LogoPainter()));
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _LogoPainter()),
+  );
 }
 
 class _LogoPainter extends CustomPainter {

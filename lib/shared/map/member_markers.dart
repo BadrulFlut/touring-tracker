@@ -1,4 +1,5 @@
 import 'package:characters/characters.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -130,7 +131,11 @@ class MemberMarkers {
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
       ),
-      filter: ['==', [Expressions.get, 'hasDir'], true],
+      filter: [
+        '==',
+        [Expressions.get, 'hasDir'],
+        true,
+      ],
     );
     await map.addSymbolLayer(
       _source,
@@ -145,7 +150,10 @@ class MemberMarkers {
         // dan membuat seluruh layer simbol gagal tampil.
         textFont: ['Noto Sans Bold'],
         textSize: 12,
-        textOffset: [Expressions.literal, [0, 2.4]],
+        textOffset: [
+          Expressions.literal,
+          [0, 2.4],
+        ],
         textColor: '#111111',
         textHaloColor: '#FFFFFF',
         textHaloWidth: 1.5,

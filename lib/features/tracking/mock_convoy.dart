@@ -121,13 +121,16 @@ class MockConvoy {
 
   static double _dist(double lat1, double lng1, double lat2, double lng2) {
     final dLat = _rad(lat2 - lat1), dLng = _rad(lng2 - lng1);
-    final a = math.pow(math.sin(dLat / 2), 2) + math.cos(_rad(lat1)) * math.cos(_rad(lat2)) * math.pow(math.sin(dLng / 2), 2);
+    final a =
+        math.pow(math.sin(dLat / 2), 2) + math.cos(_rad(lat1)) * math.cos(_rad(lat2)) * math.pow(math.sin(dLng / 2), 2);
     return 6371000 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 
   static double _bearing(double lat1, double lng1, double lat2, double lng2) {
     final y = math.sin(_rad(lng2 - lng1)) * math.cos(_rad(lat2));
-    final x = math.cos(_rad(lat1)) * math.sin(_rad(lat2)) - math.sin(_rad(lat1)) * math.cos(_rad(lat2)) * math.cos(_rad(lng2 - lng1));
+    final x =
+        math.cos(_rad(lat1)) * math.sin(_rad(lat2)) -
+        math.sin(_rad(lat1)) * math.cos(_rad(lat2)) * math.cos(_rad(lng2 - lng1));
     return (math.atan2(y, x) * 180 / math.pi + 360) % 360;
   }
 }

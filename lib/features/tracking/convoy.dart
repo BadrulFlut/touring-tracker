@@ -68,11 +68,7 @@ class Convoy {
 
     final raw = [
       for (final p in positions)
-        (
-          p: p,
-          along: along(p),
-          role: mockNames[p.uid]?.role ?? touring?.roleOf(p.uid) ?? RiderRole.member,
-        ),
+        (p: p, along: along(p), role: mockNames[p.uid]?.role ?? touring?.roleOf(p.uid) ?? RiderRole.member),
     ]..sort((a, b) => (b.along ?? -1).compareTo(a.along ?? -1));
 
     final myAlong = raw.where((r) => r.p.uid == myUid).firstOrNull?.along;

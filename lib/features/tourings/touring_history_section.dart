@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../shared/widgets/async_value_view.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/native/app_failure.dart';
@@ -35,10 +37,9 @@ class _TouringHistorySectionState extends ConsumerState<TouringHistorySection> {
       _error = null;
     });
     try {
-      final page = await ref.read(touringRepositoryProvider).history(
-            groupId: widget.groupId,
-            before: _items.isEmpty ? null : _items.last.startAt,
-          );
+      final page = await ref
+          .read(touringRepositoryProvider)
+          .history(groupId: widget.groupId, before: _items.isEmpty ? null : _items.last.startAt);
       setState(() {
         _items.addAll(page);
         _hasMore = page.length >= _page && page.last.startAt != null;
@@ -71,11 +72,17 @@ class _TouringHistorySectionState extends ConsumerState<TouringHistorySection> {
           for (final t in _items)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Opacity(opacity: 0.75, child: TouringTile(touring: t, showGroup: widget.showGroup)),
+              child: Opacity(
+                opacity: 0.75,
+                child: TouringTile(touring: t, showGroup: widget.showGroup),
+              ),
             ),
           if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
           if (_loading)
-            const Padding(padding: EdgeInsets.all(16), child: Center(child: DotsLoader()))
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: DotsLoader()),
+            )
           else if (_items.isEmpty && _error == null)
             const EmptyState(
               compact: true,

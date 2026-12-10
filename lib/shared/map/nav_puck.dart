@@ -22,7 +22,10 @@ class NavPuck {
       'features': [
         {
           'type': 'Feature',
-          'geometry': {'type': 'Point', 'coordinates': [lng, lat]},
+          'geometry': {
+            'type': 'Point',
+            'coordinates': [lng, lat],
+          },
           'properties': {'bearing': bearing},
         },
       ],
@@ -66,9 +69,13 @@ class NavPuck {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..scale(1.5);
     const c = Offset(60, 60); // koordinat gambar dasar 120x120
-    canvas.drawCircle(c + const Offset(0, 3), 46, Paint()
-      ..color = const Color(0x55000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+    canvas.drawCircle(
+      c + const Offset(0, 3),
+      46,
+      Paint()
+        ..color = const Color(0x55000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
     canvas.drawCircle(c, 46, Paint()..color = const Color(0xFFFFFFFF));
     final arrow = Path()
       ..moveTo(c.dx, c.dy - 32)

@@ -47,19 +47,17 @@ class RouteLayer {
     if (stale()) return;
     if (route != null && route.length >= 2) {
       final geometry = [for (var i = 0; i < route.length; i++) LatLng(route.latAt(i), route.lngAt(i))];
-      _lines.add(await map.addLine(LineOptions(
-        geometry: geometry,
-        lineColor: MapColors.routeCasing,
-        lineWidth: 9,
-        lineJoin: 'round',
-      )));
+      _lines.add(
+        await map.addLine(
+          LineOptions(geometry: geometry, lineColor: MapColors.routeCasing, lineWidth: 9, lineJoin: 'round'),
+        ),
+      );
       if (stale()) return;
-      _lines.add(await map.addLine(LineOptions(
-        geometry: geometry,
-        lineColor: MapColors.route,
-        lineWidth: 5.5,
-        lineJoin: 'round',
-      )));
+      _lines.add(
+        await map.addLine(
+          LineOptions(geometry: geometry, lineColor: MapColors.route, lineWidth: 5.5, lineJoin: 'round'),
+        ),
+      );
     }
     for (var i = 0; i < points.length; i++) {
       final p = points[i];
@@ -69,22 +67,30 @@ class RouteLayer {
       final isFinish = i == points.length - 1 && points.length > 1;
       final color = isStart ? MapColors.start : (isFinish ? MapColors.finish : MapColors.waypoint);
       final geometry = LatLng(p.lat!, p.lng!);
-      _circles.add(await map.addCircle(CircleOptions(
-        geometry: geometry,
-        circleRadius: isStart || isFinish ? 10 : 7,
-        circleColor: color,
-        circleStrokeColor: '#FFFFFF',
-        circleStrokeWidth: 3,
-      )));
-      _symbols.add(await map.addSymbol(SymbolOptions(
-        geometry: geometry,
-        textField: isStart ? 'Mulai: ${p.name}' : (isFinish ? 'Tujuan: ${p.name}' : p.name),
-        textSize: 12,
-        textOffset: const Offset(0, -1.8),
-        textColor: '#111111',
-        textHaloColor: '#FFFFFF',
-        textHaloWidth: 1.5,
-      )));
+      _circles.add(
+        await map.addCircle(
+          CircleOptions(
+            geometry: geometry,
+            circleRadius: isStart || isFinish ? 10 : 7,
+            circleColor: color,
+            circleStrokeColor: '#FFFFFF',
+            circleStrokeWidth: 3,
+          ),
+        ),
+      );
+      _symbols.add(
+        await map.addSymbol(
+          SymbolOptions(
+            geometry: geometry,
+            textField: isStart ? 'Mulai: ${p.name}' : (isFinish ? 'Tujuan: ${p.name}' : p.name),
+            textSize: 12,
+            textOffset: const Offset(0, -1.8),
+            textColor: '#111111',
+            textHaloColor: '#FFFFFF',
+            textHaloWidth: 1.5,
+          ),
+        ),
+      );
     }
   }
 
@@ -125,15 +131,17 @@ class RouteLayer {
       await map.animateCamera(CameraUpdate.newLatLngZoom(LatLng(lats.first, lngs.first), 14));
       return;
     }
-    await map.animateCamera(CameraUpdate.newLatLngBounds(
-      LatLngBounds(
-        southwest: LatLng(lats.reduce(math.min), lngs.reduce(math.min)),
-        northeast: LatLng(lats.reduce(math.max), lngs.reduce(math.max)),
+    await map.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(lats.reduce(math.min), lngs.reduce(math.min)),
+          northeast: LatLng(lats.reduce(math.max), lngs.reduce(math.max)),
+        ),
+        left: 48,
+        right: 48,
+        top: topPadding,
+        bottom: bottomPadding,
       ),
-      left: 48,
-      right: 48,
-      top: topPadding,
-      bottom: bottomPadding,
-    ));
+    );
   }
 }

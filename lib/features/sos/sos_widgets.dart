@@ -26,35 +26,24 @@ class SosButton extends StatelessWidget {
       foregroundColor: Colors.white,
       shape: const CircleBorder(),
       onPressed: onPressed,
-      child: const Text(
-        'SOS',
-        style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1),
-      ),
+      child: const Text('SOS', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
     );
   }
 }
 
 /// Lembar pilih jenis SOS lalu tahan tombol untuk mengirim.
-Future<void> showSendSosSheet(
-  BuildContext context,
-  WidgetRef ref,
-  Touring touring,
-) async {
+Future<void> showSendSosSheet(BuildContext context, WidgetRef ref, Touring touring) async {
   final targetsLabel = touring.sosTargets.mode.label.toLowerCase();
   final sent = await showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) =>
-        _SendSosSheet(touring: touring, targetsLabel: targetsLabel),
+    builder: (context) => _SendSosSheet(touring: touring, targetsLabel: targetsLabel),
   );
   if (sent == true && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: sosRed,
-        content: Text('SOS terkirim ke $targetsLabel. Tetap di tempat aman.'),
-      ),
+      SnackBar(backgroundColor: sosRed, content: Text('SOS terkirim ke $targetsLabel. Tetap di tempat aman.')),
     );
   }
 }
@@ -83,9 +72,7 @@ class _SendSosSheetState extends ConsumerState<_SendSosSheet> {
     setState(() => _sending = true);
     final id = await runAction(
       context,
-      () => ref
-          .read(sosRepositoryProvider)
-          .send(widget.touring.id, _type, note: _note.text),
+      () => ref.read(sosRepositoryProvider).send(widget.touring.id, _type, note: _note.text),
     );
     if (!mounted) return;
     if (id != null) {
@@ -108,15 +95,20 @@ class _SendSosSheetState extends ConsumerState<_SendSosSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: const Color(0xFFFFE5E3), borderRadius: BorderRadius.circular(99)),
-                child: Text('SOS', style: num2(size: 14, weight: FontWeight.w700, color: Ink2.sos)),
+                child: Text(
+                  'SOS',
+                  style: num2(size: 14, weight: FontWeight.w700, color: Ink2.sos),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text('Minta bantuan', style: num2(size: 32, weight: FontWeight.w600)),
           const SizedBox(height: 6),
-          Text('Lokasimu ikut terkirim ke ${widget.targetsLabel}.',
-              style: ui2(size: 15, weight: FontWeight.w500, color: Ink2.muted)),
+          Text(
+            'Lokasimu ikut terkirim ke ${widget.targetsLabel}.',
+            style: ui2(size: 15, weight: FontWeight.w500, color: Ink2.muted),
+          ),
           const SizedBox(height: 18),
           GridView.count(
             crossAxisCount: 2,
@@ -127,11 +119,7 @@ class _SendSosSheetState extends ConsumerState<_SendSosSheet> {
             childAspectRatio: 2.3,
             children: [
               for (final t in SosType.values)
-                _TypeTile(
-                  type: t,
-                  selected: _type == t,
-                  onTap: _sending ? null : () => setState(() => _type = t),
-                ),
+                _TypeTile(type: t, selected: _type == t, onTap: _sending ? null : () => setState(() => _type = t)),
             ],
           ),
           const SizedBox(height: 14),
@@ -140,7 +128,10 @@ class _SendSosSheetState extends ConsumerState<_SendSosSheet> {
             maxLength: 140,
             enabled: !_sending,
             style: ui2(size: 16, weight: FontWeight.w600),
-            decoration: const InputDecoration(hintText: 'Keterangan (opsional), mis. depan Alfamart KM 12', counterText: ''),
+            decoration: const InputDecoration(
+              hintText: 'Keterangan (opsional), mis. depan Alfamart KM 12',
+              counterText: '',
+            ),
           ),
           const SizedBox(height: 14),
           _HoldToConfirm(enabled: !_sending, busy: _sending, onConfirmed: _send),
@@ -172,8 +163,12 @@ class _TypeTile extends StatelessWidget {
               Icon(type.icon, size: 24, color: selected ? Colors.white : Ink2.sos),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(type.label, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: ui2(size: 14, weight: FontWeight.w800, color: fg, height: 1.2)),
+                child: Text(
+                  type.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: ui2(size: 14, weight: FontWeight.w800, color: fg, height: 1.2),
+                ),
               ),
             ],
           ),
@@ -185,11 +180,7 @@ class _TypeTile extends StatelessWidget {
 
 /// Tombol yang harus ditahan ~1 detik agar SOS tidak terkirim tak sengaja.
 class _HoldToConfirm extends StatefulWidget {
-  const _HoldToConfirm({
-    required this.onConfirmed,
-    required this.enabled,
-    required this.busy,
-  });
+  const _HoldToConfirm({required this.onConfirmed, required this.enabled, required this.busy});
   final VoidCallback onConfirmed;
   final bool enabled;
   final bool busy;
@@ -198,15 +189,11 @@ class _HoldToConfirm extends StatefulWidget {
   State<_HoldToConfirm> createState() => _HoldToConfirmState();
 }
 
-class _HoldToConfirmState extends State<_HoldToConfirm>
-    with SingleTickerProviderStateMixin {
-  late final _ctrl =
-      AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1000),
-      )..addStatusListener((s) {
-        if (s == AnimationStatus.completed) widget.onConfirmed();
-      });
+class _HoldToConfirmState extends State<_HoldToConfirm> with SingleTickerProviderStateMixin {
+  late final _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) widget.onConfirmed();
+    });
 
   @override
   void dispose() {
@@ -244,15 +231,10 @@ class _HoldToConfirmState extends State<_HoldToConfirm>
                       ? const SizedBox(
                           width: 26,
                           height: 26,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 3,
-                          ),
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
                         )
                       : Text(
-                          _ctrl.value > 0
-                              ? 'Terus tahan…'
-                              : 'Tahan untuk kirim SOS',
+                          _ctrl.value > 0 ? 'Terus tahan…' : 'Tahan untuk kirim SOS',
                           style: ui2(
                             size: 19,
                             weight: FontWeight.w800,
@@ -271,37 +253,26 @@ class _HoldToConfirmState extends State<_HoldToConfirm>
 
 /// Daftar SOS aktif di atas peta.
 class ActiveSosBanner extends ConsumerWidget {
-  const ActiveSosBanner({
-    super.key,
-    required this.touring,
-    required this.onFocus,
-  });
+  const ActiveSosBanner({super.key, required this.touring, required this.onFocus});
   final Touring touring;
   final void Function(SosAlert alert) onFocus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final alerts =
-        ref.watch(activeSosProvider(touring.id)).value ?? const <SosAlert>[];
+    final alerts = ref.watch(activeSosProvider(touring.id)).value ?? const <SosAlert>[];
     if (alerts.isEmpty) return const SizedBox.shrink();
     final uid = ref.watch(currentUidProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final a in alerts.reversed.take(3))
-          _SosTile(alert: a, touring: touring, uid: uid, onFocus: onFocus),
+        for (final a in alerts.reversed.take(3)) _SosTile(alert: a, touring: touring, uid: uid, onFocus: onFocus),
       ],
     );
   }
 }
 
 class _SosTile extends ConsumerWidget {
-  const _SosTile({
-    required this.alert,
-    required this.touring,
-    required this.uid,
-    required this.onFocus,
-  });
+  const _SosTile({required this.alert, required this.touring, required this.uid, required this.onFocus});
   final SosAlert alert;
   final Touring touring;
   final String? uid;
@@ -342,23 +313,13 @@ class _SosTile extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        mine
-                            ? 'SOS Anda: ${alert.type.label}'
-                            : 'SOS ${alert.name}: ${alert.type.label}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
+                        mine ? 'SOS Anda: ${alert.type.label}' : 'SOS ${alert.name}: ${alert.type.label}',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        [
-                          if (alert.note != null) alert.note!,
-                          _ago(alert.createdAt),
-                          if (mine) delivery,
-                        ].join(' · '),
+                        [if (alert.note != null) alert.note!, _ago(alert.createdAt), if (mine) delivery].join(' · '),
                         style: const TextStyle(color: Colors.white70),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -370,17 +331,10 @@ class _SosTile extends ConsumerWidget {
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
                   onPressed: () => runAction(
                     context,
-                    () => ref
-                        .read(sosRepositoryProvider)
-                        .resolve(touring.id, alert.id),
-                    success: mine
-                        ? 'SOS dibatalkan'
-                        : 'Ditandai sedang ditangani',
+                    () => ref.read(sosRepositoryProvider).resolve(touring.id, alert.id),
+                    success: mine ? 'SOS dibatalkan' : 'Ditandai sedang ditangani',
                   ),
-                  child: Text(
-                    mine ? 'Batalkan' : 'Tangani',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
+                  child: Text(mine ? 'Batalkan' : 'Tangani', style: const TextStyle(fontWeight: FontWeight.w800)),
                 ),
               ],
             ),
@@ -393,27 +347,18 @@ class _SosTile extends ConsumerWidget {
 
 /// Kartu "Penerima SOS" di detail touring.
 class SosTargetsCard extends ConsumerWidget {
-  const SosTargetsCard({
-    super.key,
-    required this.touring,
-    required this.isAdmin,
-  });
+  const SosTargetsCard({super.key, required this.touring, required this.isAdmin});
   final Touring touring;
   final bool isAdmin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final targets = touring.sosTargets;
-    final subtitle = targets.mode == SosTargetMode.custom
-        ? '${targets.uids.length} orang dipilih'
-        : targets.mode.label;
+    final subtitle = targets.mode == SosTargetMode.custom ? '${targets.uids.length} orang dipilih' : targets.mode.label;
     return Card(
       child: ListTile(
         leading: const Icon(Icons.sos_rounded, color: sosRed),
-        title: const Text(
-          'Penerima SOS',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+        title: const Text('Penerima SOS', style: TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(subtitle),
         trailing: isAdmin ? const Icon(Icons.chevron_right) : null,
         onTap: isAdmin
@@ -447,9 +392,7 @@ class _SosTargetsSheetState extends ConsumerState<_SosTargetsSheet> {
     setState(() => _saving = true);
     await runAction(
       context,
-      () => ref
-          .read(sosRepositoryProvider)
-          .setTargets(widget.touring.id, _mode, uids: _uids.toList()),
+      () => ref.read(sosRepositoryProvider).setTargets(widget.touring.id, _mode, uids: _uids.toList()),
       success: 'Penerima SOS disimpan',
     );
     if (mounted) Navigator.pop(context);
@@ -458,9 +401,7 @@ class _SosTargetsSheetState extends ConsumerState<_SosTargetsSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final members =
-        ref.watch(groupMembersProvider(widget.touring.groupId)).value ??
-        const <AppUser>[];
+    final members = ref.watch(groupMembersProvider(widget.touring.groupId)).value ?? const <AppUser>[];
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: _mode == SosTargetMode.custom ? 0.85 : 0.62,
@@ -474,12 +415,7 @@ class _SosTargetsSheetState extends ConsumerState<_SosTargetsSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Penerima SOS',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                Text('Penerima SOS', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
                 Text(
                   'Siapa yang mendapat notifikasi saat anggota menekan SOS. Pengirim tidak ikut menerima.',
@@ -495,11 +431,7 @@ class _SosTargetsSheetState extends ConsumerState<_SosTargetsSheet> {
             child: Column(
               children: [
                 for (final m in SosTargetMode.values)
-                  RadioListTile<SosTargetMode>(
-                    value: m,
-                    title: Text(m.label),
-                    subtitle: Text(m.description),
-                  ),
+                  RadioListTile<SosTargetMode>(value: m, title: Text(m.label), subtitle: Text(m.description)),
               ],
             ),
           ),
@@ -510,19 +442,14 @@ class _SosTargetsSheetState extends ConsumerState<_SosTargetsSheet> {
                 value: _uids.contains(u.uid),
                 secondary: UserAvatar(name: u.name),
                 title: Text(u.name),
-                onChanged: (v) => setState(
-                  () => v == true ? _uids.add(u.uid) : _uids.remove(u.uid),
-                ),
+                onChanged: (v) => setState(() => v == true ? _uids.add(u.uid) : _uids.remove(u.uid)),
               ),
           ],
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: FilledButton(
-              onPressed:
-                  _saving || (_mode == SosTargetMode.custom && _uids.isEmpty)
-                  ? null
-                  : _save,
+              onPressed: _saving || (_mode == SosTargetMode.custom && _uids.isEmpty) ? null : _save,
               child: const Text('Simpan'),
             ),
           ),

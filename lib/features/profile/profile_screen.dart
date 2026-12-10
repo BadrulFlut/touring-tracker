@@ -95,11 +95,11 @@ class _Check extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        leading: Icon(
-          ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
-          color: ok ? Colors.green : Theme.of(context).colorScheme.error,
-        ),
-        title: Text(label),
-        trailing: !ok && onFix != null ? TextButton(onPressed: onFix, child: const Text('Atur')) : null,
-      );
+    leading: Icon(
+      ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+      color: ok ? Colors.green : Theme.of(context).colorScheme.error,
+    ),
+    title: Text(label),
+    trailing: !ok && onFix != null ? TextButton(onPressed: onFix, child: const Text('Atur')) : null,
+  );
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../shared/ui/map_ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -64,7 +66,9 @@ class GroupsScreen extends ConsumerWidget {
     if (result == null || !context.mounted) return;
     final id = await runAction(
       context,
-      () => ref.read(groupRepositoryProvider).create(
+      () => ref
+          .read(groupRepositoryProvider)
+          .create(
             name: result.name,
             description: result.description,
             visibility: result.isPublic ? 'public' : 'private',

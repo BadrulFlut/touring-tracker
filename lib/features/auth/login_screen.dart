@@ -70,7 +70,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with TickerProviderSt
       if (s == AnimationStatus.completed) _go(_index + 1);
     })
     ..forward();
-  late final AnimationController _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+  late final AnimationController _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+    ..forward();
 
   @override
   void didChangeDependencies() {
@@ -128,7 +129,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with TickerProviderSt
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x99000000), Color(0x00000000), Color(0x33000000), Color(0xE6000000), Color(0xFF000000)],
+                  colors: [
+                    Color(0x99000000),
+                    Color(0x00000000),
+                    Color(0x33000000),
+                    Color(0xE6000000),
+                    Color(0xFF000000),
+                  ],
                   stops: [0, 0.22, 0.45, 0.78, 1],
                 ),
               ),
@@ -200,7 +207,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with TickerProviderSt
                         children: [
                           const AppLogo(size: 42),
                           const SizedBox(width: 10),
-                          Text('Touring Tracker', style: num2(size: 20, weight: FontWeight.w600, color: Colors.white)),
+                          Text(
+                            'Touring Tracker',
+                            style: num2(size: 20, weight: FontWeight.w600, color: Colors.white),
+                          ),
                         ],
                       ),
                     ),
@@ -225,7 +235,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with TickerProviderSt
                       // Teks lama hilang cepat sebelum teks baru masuk, supaya tidak bertumpuk saat diketuk cepat.
                       transitionBuilder: (child, a) {
                         final incoming = child.key == ValueKey(_index);
-                        final fade = CurvedAnimation(parent: a, curve: incoming ? const Interval(0.35, 1) : const Interval(0.75, 1));
+                        final fade = CurvedAnimation(
+                          parent: a,
+                          curve: incoming ? const Interval(0.35, 1) : const Interval(0.75, 1),
+                        );
                         return FadeTransition(
                           opacity: fade,
                           child: SlideTransition(
@@ -241,8 +254,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with TickerProviderSt
                   ),
                   const SizedBox(height: 28),
                   SlideTransition(
-                    position: Tween(begin: const Offset(0, 0.6), end: Offset.zero)
-                        .animate(CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic)),
+                    position: Tween(
+                      begin: const Offset(0, 0.6),
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic)),
                     child: FadeTransition(
                       opacity: _intro,
                       child: Pressable(
@@ -320,16 +335,32 @@ class _SlideText extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('0$number', style: num2(size: 14, weight: FontWeight.w700, color: Ink2.accent)),
-            Container(width: 22, height: 1.5, margin: const EdgeInsets.symmetric(horizontal: 10), color: Colors.white38),
-            Text(slide.kicker.toUpperCase(),
-                style: ui2(size: 12, weight: FontWeight.w800, color: Colors.white70).copyWith(letterSpacing: 1.6)),
+            Text(
+              '0$number',
+              style: num2(size: 14, weight: FontWeight.w700, color: Ink2.accent),
+            ),
+            Container(
+              width: 22,
+              height: 1.5,
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              color: Colors.white38,
+            ),
+            Text(
+              slide.kicker.toUpperCase(),
+              style: ui2(size: 12, weight: FontWeight.w800, color: Colors.white70).copyWith(letterSpacing: 1.6),
+            ),
           ],
         ),
         const SizedBox(height: 14),
-        Text(slide.title, style: num2(size: 42, weight: FontWeight.w600, color: Colors.white, height: 1.02)),
+        Text(
+          slide.title,
+          style: num2(size: 42, weight: FontWeight.w600, color: Colors.white, height: 1.02),
+        ),
         const SizedBox(height: 12),
-        Text(slide.body, style: ui2(size: 16, weight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.78), height: 1.45)),
+        Text(
+          slide.body,
+          style: ui2(size: 16, weight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.78), height: 1.45),
+        ),
       ],
     );
   }
@@ -380,7 +411,10 @@ class _GoogleMark extends StatelessWidget {
         startAngle: 3.6,
         endAngle: 3.6 + 6.283,
       ).createShader(r),
-      child: Text('G', style: ui2(size: 24, weight: FontWeight.w800, color: Colors.white, height: 1)),
+      child: Text(
+        'G',
+        style: ui2(size: 24, weight: FontWeight.w800, color: Colors.white, height: 1),
+      ),
     );
   }
 }

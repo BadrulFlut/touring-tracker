@@ -62,6 +62,10 @@ android {
         release {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+        // Profile ditandatangani sama dengan release, agar bisa dipasang di atas versi release untuk diukur.
+        maybeCreate("profile").apply {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
     }
 }
 

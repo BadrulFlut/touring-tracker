@@ -7,12 +7,9 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: FadeSlideIn(
-            offset: const Offset(0, 10),
-            child: const AppLogo(size: 76),
-          ),
-        ),
-      );
+    backgroundColor: Colors.black,
+    body: Center(
+      child: FadeSlideIn(offset: const Offset(0, 10), child: const AppLogo(size: 76)),
+    ),
+  );
 }

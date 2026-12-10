@@ -50,10 +50,7 @@ class _TouringBody extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                touring.name,
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
+              child: Text(touring.name, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
             ),
             StatusChip(touring.status),
           ],
@@ -65,7 +62,10 @@ class _TouringBody extends ConsumerWidget {
           child: Column(
             children: [
               if (touring.startAt != null)
-                ListTile(leading: const Icon(Icons.event_rounded), title: Text(touringDateFormat.format(touring.startAt!))),
+                ListTile(
+                  leading: const Icon(Icons.event_rounded),
+                  title: Text(touringDateFormat.format(touring.startAt!)),
+                ),
               if (touring.meetingPoint != null)
                 ListTile(
                   leading: const Icon(Icons.flag_rounded),
@@ -197,22 +197,22 @@ class _TouringBody extends ConsumerWidget {
   }
 
   static String _statusAction(TouringStatus s) => switch (s) {
-        TouringStatus.open => 'Buka pendaftaran',
-        TouringStatus.full => 'Tandai penuh',
-        TouringStatus.ready => 'Siap berangkat',
-        TouringStatus.ongoing => 'Mulai touring',
-        TouringStatus.completed => 'Selesaikan touring',
-        TouringStatus.cancelled => 'Batalkan',
-        TouringStatus.draft => 'Kembali ke draft',
-      };
+    TouringStatus.open => 'Buka pendaftaran',
+    TouringStatus.full => 'Tandai penuh',
+    TouringStatus.ready => 'Siap berangkat',
+    TouringStatus.ongoing => 'Mulai touring',
+    TouringStatus.completed => 'Selesaikan touring',
+    TouringStatus.cancelled => 'Batalkan',
+    TouringStatus.draft => 'Kembali ke draft',
+  };
 
   static IconData _statusIcon(TouringStatus s) => switch (s) {
-        TouringStatus.ongoing => Icons.play_arrow_rounded,
-        TouringStatus.completed => Icons.flag_rounded,
-        TouringStatus.cancelled => Icons.close_rounded,
-        TouringStatus.ready => Icons.check_rounded,
-        _ => Icons.edit_note_rounded,
-      };
+    TouringStatus.ongoing => Icons.play_arrow_rounded,
+    TouringStatus.completed => Icons.flag_rounded,
+    TouringStatus.cancelled => Icons.close_rounded,
+    TouringStatus.ready => Icons.check_rounded,
+    _ => Icons.edit_note_rounded,
+  };
 }
 
 class _RouteCard extends StatelessWidget {
@@ -226,7 +226,8 @@ class _RouteCard extends StatelessWidget {
     final summary = touring.routeSummary;
     final String subtitle;
     if (summary != null) {
-      subtitle = '${summary.distanceLabel} · ${summary.durationLabel}'
+      subtitle =
+          '${summary.distanceLabel} · ${summary.durationLabel}'
           '${touring.waypoints.isEmpty ? '' : ' · ${touring.waypoints.length} singgah'}'
           '${touring.routeStale ? ' · perlu dihitung ulang' : ''}';
     } else {

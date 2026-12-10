@@ -94,18 +94,19 @@ class _PlannerState extends ConsumerState<_Planner> {
     if (picked == null || !mounted) return;
     await runAction(
       context,
-      () => ref.read(touringRepositoryProvider).updatePoints(
-            t.id,
-            meetingPoint: start ? picked.place : null,
-            destination: start ? null : picked.place,
-          ),
+      () => ref
+          .read(touringRepositoryProvider)
+          .updatePoints(t.id, meetingPoint: start ? picked.place : null, destination: start ? null : picked.place),
     );
   }
 
   Future<void> _addWaypoint() async {
     final picked = await LocationPickerScreen.open(context, title: 'Titik singgah', initial: t.destination);
     if (picked == null || !mounted) return;
-    await runAction(context, () => ref.read(routeRepositoryProvider).setWaypoints(t.id, [...t.waypoints, picked.place]));
+    await runAction(
+      context,
+      () => ref.read(routeRepositoryProvider).setWaypoints(t.id, [...t.waypoints, picked.place]),
+    );
   }
 
   Future<void> _removeWaypoint(int index) async {
@@ -123,7 +124,11 @@ class _PlannerState extends ConsumerState<_Planner> {
   Future<void> _compute() async {
     setState(() => _computing = true);
     _fitted = false;
-    await runAction(context, () => ref.read(routeRepositoryProvider).compute(t.id), success: 'Rute disimpan untuk semua anggota');
+    await runAction(
+      context,
+      () => ref.read(routeRepositoryProvider).compute(t.id),
+      success: 'Rute disimpan untuk semua anggota',
+    );
     if (mounted) setState(() => _computing = false);
   }
 
@@ -139,8 +144,11 @@ class _PlannerState extends ConsumerState<_Planner> {
           flex: 5,
           child: MapLibreMap(
             styleString: mapStyleUrl,
+            androidView: kAndroidMapView,
             initialCameraPosition: CameraPosition(
-              target: t.meetingPoint?.hasCoordinate == true ? LatLng(t.meetingPoint!.lat!, t.meetingPoint!.lng!) : defaultCenter,
+              target: t.meetingPoint?.hasCoordinate == true
+                  ? LatLng(t.meetingPoint!.lat!, t.meetingPoint!.lng!)
+                  : defaultCenter,
               zoom: 11,
             ),
             onMapCreated: (c) {
@@ -165,7 +173,10 @@ class _PlannerState extends ConsumerState<_Planner> {
                     const SizedBox(width: 20),
                     _Stat(icon: Icons.schedule_rounded, label: summary.durationLabel),
                     const Spacer(),
-                    Text('Motor · tanpa tol', style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12)),
+                    Text(
+                      'Motor · tanpa tol',
+                      style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
+                    ),
                   ],
                 )
               else
@@ -198,7 +209,10 @@ class _PlannerState extends ConsumerState<_Planner> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (i > 0)
-                              IconButton(icon: const Icon(Icons.arrow_upward_rounded), onPressed: () => _moveWaypoint(i, -1)),
+                              IconButton(
+                                icon: const Icon(Icons.arrow_upward_rounded),
+                                onPressed: () => _moveWaypoint(i, -1),
+                              ),
                             IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => _removeWaypoint(i)),
                           ],
                         )
@@ -250,12 +264,12 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        ],
-      );
+    children: [
+      Icon(icon, size: 20),
+      const SizedBox(width: 6),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+    ],
+  );
 }
 
 class _Banner extends StatelessWidget {
@@ -266,17 +280,17 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 10),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
-        child: Row(
-          children: [
-            Icon(icon, size: 20),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text)),
-          ],
-        ),
-      );
+    margin: const EdgeInsets.only(top: 10),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(12)),
+    child: Row(
+      children: [
+        Icon(icon, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text)),
+      ],
+    ),
+  );
 }
 
 class _PointTile extends StatelessWidget {

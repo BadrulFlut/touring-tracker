@@ -91,7 +91,10 @@ class _GroupBody extends ConsumerWidget {
         Text('Touring', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         tourings.when(
-          loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: DotsLoader())),
+          loading: () => const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: DotsLoader()),
+          ),
           error: (e, _) => Text('$e'),
           data: (items) => items.isEmpty
               ? EmptyState(
@@ -103,7 +106,10 @@ class _GroupBody extends ConsumerWidget {
               : Column(
                   children: [
                     for (final t in items)
-                      Padding(padding: const EdgeInsets.only(bottom: 10), child: TouringTile(touring: t)),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: TouringTile(touring: t),
+                      ),
                   ],
                 ),
         ),
@@ -115,7 +121,10 @@ class _GroupBody extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         members.when(
-          loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: DotsLoader())),
+          loading: () => const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: DotsLoader()),
+          ),
           error: (e, _) => Text('$e'),
           data: (users) => Column(
             children: [
@@ -128,8 +137,8 @@ class _GroupBody extends ConsumerWidget {
                     u.uid == group.ownerId
                         ? 'Pemilik'
                         : group.adminIds.contains(u.uid)
-                            ? 'Admin'
-                            : 'Anggota',
+                        ? 'Admin'
+                        : 'Anggota',
                   ),
                 ),
             ],

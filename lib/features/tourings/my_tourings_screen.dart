@@ -30,7 +30,10 @@ class MyTouringsScreen extends ConsumerWidget {
                 ),
               ),
             for (final t in active)
-              Padding(padding: const EdgeInsets.only(bottom: 10), child: TouringTile(touring: t, showGroup: true)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TouringTile(touring: t, showGroup: true),
+              ),
             const SizedBox(height: 8),
             const TouringHistorySection(showGroup: true),
           ],

@@ -13,10 +13,10 @@ class AsyncValueView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => value.when(
-        data: data,
-        loading: () => const Center(child: DotsLoader()),
-        error: (e, _) => ErrorState(failure: AppFailure.from(e)),
-      );
+    data: data,
+    loading: () => const Center(child: DotsLoader()),
+    error: (e, _) => ErrorState(failure: AppFailure.from(e)),
+  );
 }
 
 class ErrorState extends StatelessWidget {
@@ -25,14 +25,21 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EmptyState(
-        icon: failure.isFirebaseMissing ? Icons.cloud_off_rounded : Icons.error_outline_rounded,
-        title: failure.isFirebaseMissing ? 'Firebase belum dikonfigurasi' : 'Terjadi kesalahan',
-        message: failure.message,
-      );
+    icon: failure.isFirebaseMissing ? Icons.cloud_off_rounded : Icons.error_outline_rounded,
+    title: failure.isFirebaseMissing ? 'Firebase belum dikonfigurasi' : 'Terjadi kesalahan',
+    message: failure.message,
+  );
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action, this.compact = false});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.message,
+    this.action,
+    this.compact = false,
+  });
 
   final IconData icon;
   final String title;
@@ -50,11 +57,17 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FadeSlideIn(child: EmptyIllustration(icon: icon, size: compact ? 112 : 168)),
+            FadeSlideIn(
+              child: EmptyIllustration(icon: icon, size: compact ? 112 : 168),
+            ),
             SizedBox(height: compact ? 16 : 28),
             FadeSlideIn(
               delay: const Duration(milliseconds: 90),
-              child: Text(title, textAlign: TextAlign.center, style: num2(size: compact ? 22 : 28, weight: FontWeight.w600, height: 1.15)),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: num2(size: compact ? 22 : 28, weight: FontWeight.w600, height: 1.15),
+              ),
             ),
             if (message != null) ...[
               const SizedBox(height: 10),
@@ -62,7 +75,11 @@ class EmptyState extends StatelessWidget {
                 delay: const Duration(milliseconds: 160),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
-                  child: Text(message!, textAlign: TextAlign.center, style: ui2(size: 15, weight: FontWeight.w500, color: Ink2.muted, height: 1.45)),
+                  child: Text(
+                    message!,
+                    textAlign: TextAlign.center,
+                    style: ui2(size: 15, weight: FontWeight.w500, color: Ink2.muted, height: 1.45),
+                  ),
                 ),
               ),
             ],
@@ -103,17 +120,22 @@ class _DotsLoaderState extends State<DotsLoader> with SingleTickerProviderStateM
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < 3; i++)
-            Builder(builder: (_) {
-              final v = ((_c.value - i * 0.18) % 1.0);
-              final k = v < 0.5 ? v * 2 : (1 - v) * 2;
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: 10,
-                height: 10,
-                transform: Matrix4.translationValues(0, -6 * k, 0),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color.withValues(alpha: 0.35 + 0.65 * k)),
-              );
-            }),
+            Builder(
+              builder: (_) {
+                final v = ((_c.value - i * 0.18) % 1.0);
+                final k = v < 0.5 ? v * 2 : (1 - v) * 2;
+                return Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: 10,
+                  height: 10,
+                  transform: Matrix4.translationValues(0, -6 * k, 0),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.color.withValues(alpha: 0.35 + 0.65 * k),
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );

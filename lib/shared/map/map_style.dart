@@ -12,3 +12,10 @@ abstract final class MapColors {
   static const waypoint = '#F9A825';
   static const finish = '#C62828';
 }
+
+/// Mode tampilan peta di Android. Bawaan plugin (SurfaceView) membuat Flutter memakai *virtual
+/// display*; di HP seperti Infinix/XOS, perintah ubah-ukuran yang tertunda (mis. karena keyboard)
+/// bisa jalan setelah peta dihancurkan → NullPointerException
+/// `TextureRegistry$SurfaceProducer.getWidth()` dan aplikasi tertutup. TextureView digambar lewat
+/// jalur tekstur Flutter biasa, tanpa virtual display.
+const kAndroidMapView = AndroidMapView(surface: AndroidMapSurface.textureView);

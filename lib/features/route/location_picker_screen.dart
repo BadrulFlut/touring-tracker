@@ -169,6 +169,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                   children: [
                     MapLibreMap(
                       styleString: mapStyleUrl,
+                      androidView: kAndroidMapView,
                       initialCameraPosition: CameraPosition(
                         target: _initialTarget,
                         zoom: widget.initial?.hasCoordinate == true ? 16 : 11,

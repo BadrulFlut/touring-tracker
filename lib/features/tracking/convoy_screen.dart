@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import '../../shared/widgets/async_value_view.dart';
 
 import '../../data/models/touring.dart';
@@ -12,10 +13,10 @@ class ConvoyScreen extends StatelessWidget {
   const ConvoyScreen({super.key, required this.convoy});
   final ValueListenable<Convoy> convoy;
 
-  static Future<String?> open(BuildContext context, ValueListenable<Convoy> convoy) =>
-      Navigator.of(context, rootNavigator: true).push<String>(
-        MaterialPageRoute(fullscreenDialog: true, builder: (_) => ConvoyScreen(convoy: convoy)),
-      );
+  static Future<String?> open(BuildContext context, ValueListenable<Convoy> convoy) => Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => ConvoyScreen(convoy: convoy)));
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,10 @@ class ConvoyScreen extends StatelessWidget {
                     AvatarStack(
                       size: 40,
                       max: 5,
-                      items: [for (final e in c.entries) (name: e.name, photoUrl: e.photoUrl, color: e.isMe ? meColor : roleColor(e.role))],
+                      items: [
+                        for (final e in c.entries)
+                          (name: e.name, photoUrl: e.photoUrl, color: e.isMe ? meColor : roleColor(e.role)),
+                      ],
                     ),
                     const Spacer(),
                     _RoundButton(
@@ -52,15 +56,17 @@ class ConvoyScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
                 child: Text(
-                  c.allTogether
-                      ? 'Semua ${c.total} rider bersama'
-                      : '${c.together} dari ${c.total} rider bersama',
+                  c.allTogether ? 'Semua ${c.total} rider bersama' : '${c.together} dari ${c.total} rider bersama',
                   style: ui2(size: 15, color: Ink2.muted),
                 ),
               ),
               Expanded(
                 child: c.entries.isEmpty
-                    ? const EmptyState(icon: Icons.groups_rounded, title: 'Belum ada rider', message: 'Rider akan muncul di sini begitu mereka mulai berbagi lokasi.')
+                    ? const EmptyState(
+                        icon: Icons.groups_rounded,
+                        title: 'Belum ada rider',
+                        message: 'Rider akan muncul di sini begitu mereka mulai berbagi lokasi.',
+                      )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                         itemCount: c.entries.length,
@@ -96,10 +102,10 @@ class _Row extends StatelessWidget {
     final label = dark
         ? 'KAMU'
         : warn
-            ? (e.stale ? 'SINYAL HILANG' : 'TERTINGGAL')
-            : e.role == RiderRole.member
-                ? 'ANGGOTA'
-                : e.role.label.toUpperCase();
+        ? (e.stale ? 'SINYAL HILANG' : 'TERTINGGAL')
+        : e.role == RiderRole.member
+        ? 'ANGGOTA'
+        : e.role.label.toUpperCase();
     final delta = e.isMe ? 0.0 : e.deltaM;
     return Material(
       color: bg,
@@ -126,9 +132,20 @@ class _Row extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: ui2(size: 12, weight: FontWeight.w800, color: dark ? const Color(0xFFAAAAAA) : (warn ? Ink2.warnInk : const Color(0xFF777777)))),
-                    Text(e.isMe ? 'Posisi $rank' : e.name,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: ui2(size: 19, weight: FontWeight.w700, color: fg)),
+                    Text(
+                      label,
+                      style: ui2(
+                        size: 12,
+                        weight: FontWeight.w800,
+                        color: dark ? const Color(0xFFAAAAAA) : (warn ? Ink2.warnInk : const Color(0xFF777777)),
+                      ),
+                    ),
+                    Text(
+                      e.isMe ? 'Posisi $rank' : e.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ui2(size: 19, weight: FontWeight.w700, color: fg),
+                    ),
                   ],
                 ),
               ),
@@ -139,7 +156,6 @@ class _Row extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _Distance extends StatelessWidget {
@@ -152,10 +168,18 @@ class _Distance extends StatelessWidget {
     final label = metersLabel(meters, signed: true);
     final i = label.lastIndexOf(' ');
     return Text.rich(
-      TextSpan(children: [
-        TextSpan(text: label.substring(0, i), style: num2(size: 34, color: color)),
-        TextSpan(text: label.substring(i), style: num2(size: 16, color: color)),
-      ]),
+      TextSpan(
+        children: [
+          TextSpan(
+            text: label.substring(0, i),
+            style: num2(size: 34, color: color),
+          ),
+          TextSpan(
+            text: label.substring(i),
+            style: num2(size: 16, color: color),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -173,7 +197,11 @@ class _RoundButton extends StatelessWidget {
       child: Material(
         color: Colors.white,
         shape: const CircleBorder(),
-        child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 48, height: 48, child: Center(child: child))),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(width: 48, height: 48, child: Center(child: child)),
+        ),
       ),
     );
   }

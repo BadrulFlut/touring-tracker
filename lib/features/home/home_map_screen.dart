@@ -60,8 +60,12 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
     final featured = _featured(list, uid);
     final live = featured?.status == TouringStatus.ongoing;
     final route = featured == null ? null : ref.watch(touringRouteProvider(featured.id)).value;
-    final positions = !live ? const <LivePosition>[] : ref.watch(livePositionsProvider(featured!.id)).value ?? const <LivePosition>[];
-    final members = featured == null ? const <AppUser>[] : ref.watch(groupMembersProvider(featured.groupId)).value ?? const <AppUser>[];
+    final positions = !live
+        ? const <LivePosition>[]
+        : ref.watch(livePositionsProvider(featured!.id)).value ?? const <LivePosition>[];
+    final members = featured == null
+        ? const <AppUser>[]
+        : ref.watch(groupMembersProvider(featured.groupId)).value ?? const <AppUser>[];
     final sharingId = ref.watch(activeTrackingProvider).value;
 
     // Gambar ulang rute & anggota bila data berubah.
@@ -81,6 +85,7 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
           Positioned.fill(
             child: MapLibreMap(
               styleString: mapStyleUrl,
+              androidView: kAndroidMapView,
               initialCameraPosition: const CameraPosition(target: defaultCenter, zoom: 10),
               myLocationEnabled: true,
               compassEnabled: false,
@@ -152,7 +157,8 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
                       child: ScaleTransition(scale: Tween(begin: 0.97, end: 1.0).animate(a), child: child),
                     ),
                   ),
-                  layoutBuilder: (current, previous) => Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
+                  layoutBuilder: (current, previous) =>
+                      Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
                   child: tourings.isLoading && !tourings.hasValue
                       ? const _LoadingCard(key: ValueKey('loading'))
                       : featured == null
@@ -225,7 +231,9 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
       return;
     }
     final positions = ref.read(livePositionsProvider(touring.id)).value ?? const <LivePosition>[];
-    final users = {for (final m in ref.read(groupMembersProvider(touring.groupId)).value ?? const <AppUser>[]) m.uid: m};
+    final users = {
+      for (final m in ref.read(groupMembersProvider(touring.groupId)).value ?? const <AppUser>[]) m.uid: m,
+    };
     final me = ref.read(currentUidProvider);
     await _members!.render([
       for (final p in positions)
@@ -266,7 +274,11 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
               ListTile(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 tileColor: t.id == current?.id ? Ink2.soft : null,
-                leading: Avatar2(name: t.groupName, color: t.status == TouringStatus.ongoing ? Ink2.accent : Ink2.ink, size: 40),
+                leading: Avatar2(
+                  name: t.groupName,
+                  color: t.status == TouringStatus.ongoing ? Ink2.accent : Ink2.ink,
+                  size: 40,
+                ),
                 title: Text(t.name, style: ui2(size: 16, weight: FontWeight.w700)),
                 subtitle: Text('${t.groupName} · ${_when(t)}', style: ui2(size: 13, color: Ink2.muted)),
                 onTap: () => Navigator.pop(ctx, t.id),
@@ -306,7 +318,12 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
             children: [
               item(Icons.add_road_rounded, 'Buat touring', 'Pilih grup, lalu atur jadwal dan rute', Routes.groups),
               item(Icons.group_add_rounded, 'Buat atau gabung grup', 'Pakai kode undangan dari admin', Routes.groups),
-              item(Icons.travel_explore_rounded, 'Jelajah touring publik', 'Cari touring terbuka di sekitarmu', Routes.discover),
+              item(
+                Icons.travel_explore_rounded,
+                'Jelajah touring publik',
+                'Cari touring terbuka di sekitarmu',
+                Routes.discover,
+              ),
               const SizedBox(height: 12),
             ],
           ),
@@ -439,14 +456,19 @@ class _TouringCard extends ConsumerWidget {
 
     final ({String label, IconData icon, Future<void> Function()? run}) action;
     if (ongoing && participant) {
-      action = (label: sharing ? 'Lanjut riding' : 'Mulai riding', icon: Icons.play_arrow_rounded, run: () => _ride(context, ref));
+      action = (
+        label: sharing ? 'Lanjut riding' : 'Mulai riding',
+        icon: Icons.play_arrow_rounded,
+        run: () => _ride(context, ref),
+      );
     } else if (!ongoing && admin && t.status.nextOptions.contains(TouringStatus.ongoing)) {
       action = (label: 'Mulai touring', icon: Icons.flag_rounded, run: () => _startTouring(context, ref));
     } else if (!participant && t.canJoin) {
       action = (
         label: 'Gabung touring',
         icon: Icons.person_add_alt_1_rounded,
-        run: () => runAction(context, () => ref.read(touringRepositoryProvider).join(t.id), success: 'Kamu ikut touring ini'),
+        run: () =>
+            runAction(context, () => ref.read(touringRepositoryProvider).join(t.id), success: 'Kamu ikut touring ini'),
       );
     } else if (ongoing) {
       action = (label: 'Lihat rombongan', icon: Icons.map_rounded, run: () async => context.push(Routes.live(t.id)));
@@ -517,7 +539,11 @@ class _TouringCard extends ConsumerWidget {
                       const SizedBox(width: 10),
                       Text(
                         action.label,
-                        style: ui2(size: 19, weight: FontWeight.w800, color: action.run == null ? Ink2.muted : Colors.white),
+                        style: ui2(
+                          size: 19,
+                          weight: FontWeight.w800,
+                          color: action.run == null ? Ink2.muted : Colors.white,
+                        ),
                       ),
                     ],
                   ),

@@ -115,10 +115,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     });
     final sos = ref.watch(activeSosProvider(widget.touringId)).value ?? const <SosAlert>[];
 
-    ref.listen(
-      touringRouteProvider(widget.touringId),
-      (_, next) => _drawRoute(next.value, touring),
-    );
+    ref.listen(touringRouteProvider(widget.touringId), (_, next) => _drawRoute(next.value, touring));
     ref.listen(livePositionsProvider(widget.touringId), (_, _) => _refreshMarkers());
     ref.listen(activeSosProvider(widget.touringId), (_, _) => _refreshMarkers());
     final canSos = touring != null && (touring.isParticipant(uid) || touring.isAdmin(uid));
@@ -160,6 +157,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
               },
               child: MapLibreMap(
                 styleString: mapStyleUrl,
+                androidView: kAndroidMapView,
                 initialCameraPosition: const CameraPosition(target: defaultCenter, zoom: 11),
                 myLocationEnabled: sharing && !_navigating,
                 compassEnabled: !_navigating,
@@ -252,13 +250,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                 right: 12,
                 bottom: MediaQuery.paddingOf(context).bottom + 14,
                 child: sos.isNotEmpty && touring != null
-                    ? _SosCard(
-                        alert: sos.last,
-                        touring: touring,
-                        uid: uid,
-                        convoy: convoy,
-                        onFocus: _focusSos,
-                      )
+                    ? _SosCard(alert: sos.last, touring: touring, uid: uid, convoy: convoy, onFocus: _focusSos)
                     : _RideBar(
                         progress: _progress,
                         summary: route?.summary,
@@ -294,9 +286,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                               Positioned(
                                 left: 16,
                                 bottom: bottom,
-                                child: SosButton(
-                                  onPressed: () => showSendSosSheet(context, ref, touring),
-                                ),
+                                child: SosButton(onPressed: () => showSendSosSheet(context, ref, touring)),
                               ),
                             Positioned(
                               right: 16,
@@ -334,8 +324,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                     me: positions.where((p) => p.uid == uid).firstOrNull,
                     sharing: sharing,
                     onStartSharing: () => startSharing(context, ref, widget.touringId),
-                    onFocus: (p) =>
-                        _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(p.lat, p.lng), 15)),
+                    onFocus: (p) => _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(p.lat, p.lng), 15)),
                   ),
                 ),
               ),
@@ -392,10 +381,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                     backgroundColor: Ink2.soft,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   ),
-                  child: Text(
-                    'Tutup peta, tetap bagikan',
-                    style: ui2(size: 17, weight: FontWeight.w800),
-                  ),
+                  child: Text('Tutup peta, tetap bagikan', style: ui2(size: 17, weight: FontWeight.w800)),
                 ),
               ),
             ],
@@ -459,8 +445,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     }
     final route = ref.read(touringRouteProvider(widget.touringId)).value;
     if (route == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Simulasi butuh rute touring.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi butuh rute touring.')));
       return;
     }
     final wasRiding = _navigating;
@@ -478,17 +463,14 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     if (wasRiding) {
       await _startNavigation();
     } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Simulasi rombongan berjalan. Tekan Navigasi untuk ikut.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Simulasi rombongan berjalan. Tekan Navigasi untuk ikut.')));
     }
   }
 
   Future<void> _startNavigation() async {
     final mock = _mock;
-    final status = mock != null
-        ? null
-        : await ref.read(trackingRepositoryProvider).requestPermissions();
+    final status = mock != null ? null : await ref.read(trackingRepositoryProvider).requestPermissions();
     if (!mounted) return;
     if (status != null && !status.location) {
       ScaffoldMessenger.of(context)
@@ -516,8 +498,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
         },
         onError: (Object e) {
           if (mounted) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(AppFailure.from(e).message)));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppFailure.from(e).message)));
           }
           _stopNavigation();
         },
@@ -531,12 +512,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     final map = _map;
     if (me == null || map == null) return;
     final update = CameraUpdate.newCameraPosition(
-      CameraPosition(
-        target: LatLng(me.lat, me.lng),
-        zoom: _navZoom,
-        tilt: _navTilt,
-        bearing: me.bearing,
-      ),
+      CameraPosition(target: LatLng(me.lat, me.lng), zoom: _navZoom, tilt: _navTilt, bearing: me.bearing),
     );
     if (animate) {
       map.animateCamera(update, duration: const Duration(milliseconds: 700));
@@ -562,15 +538,13 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     _resyncMarkersSoon();
     final route = ref.read(touringRouteProvider(widget.touringId)).value;
     final touring = ref.read(touringProvider(widget.touringId)).value;
-    final positions =
-        ref.read(livePositionsProvider(widget.touringId)).value ?? const <LivePosition>[];
+    final positions = ref.read(livePositionsProvider(widget.touringId)).value ?? const <LivePosition>[];
     await _map?.animateCamera(CameraUpdate.tiltTo(0));
     await _map?.animateCamera(CameraUpdate.bearingTo(0));
     _fitAll(positions, route: route, touring: touring);
   }
 
-  void _resyncMarkersSoon() =>
-      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshMarkers());
+  void _resyncMarkersSoon() => WidgetsBinding.instance.addPostFrameCallback((_) => _refreshMarkers());
 
   Future<void> _drawRoute(TouringRoute? route, Touring? touring) async {
     if (!_styleReady || _routeLayer == null) return;
@@ -600,10 +574,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     if (!mounted || !_styleReady || _members == null) return;
     final uid = ref.read(currentUidProvider);
     final touring = ref.read(touringProvider(widget.touringId)).value;
-    final items = _withMock(
-      ref.read(livePositionsProvider(widget.touringId)).value ?? const [],
-      uid,
-    );
+    final items = _withMock(ref.read(livePositionsProvider(widget.touringId)).value ?? const [], uid);
     final members = touring == null
         ? const []
         : ref.read(groupMembersProvider(touring.groupId)).value ?? const <AppUser>[];
@@ -622,9 +593,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
             lng: p.lng,
             name: users[p.uid]?.name ?? mockNames[p.uid] ?? 'Rider',
             photoUrl: users[p.uid]?.photoUrl,
-            color: sosUids.contains(p.uid)
-                ? sosRed
-                : _roleColor(riderRoleOf(touring, p.uid), isMe: p.uid == uid),
+            color: sosUids.contains(p.uid) ? sosRed : _roleColor(riderRoleOf(touring, p.uid), isMe: p.uid == uid),
             heading: p.moving ? p.heading : null,
             stale: p.isStale && !sosUids.contains(p.uid),
           ),
@@ -642,11 +611,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     ]);
     if (!_fittedOnce && items.isNotEmpty && !_navigating) {
       _fittedOnce = true;
-      _fitAll(
-        items,
-        route: ref.read(touringRouteProvider(widget.touringId)).value,
-        touring: touring,
-      );
+      _fitAll(items, route: ref.read(touringRouteProvider(widget.touringId)).value, touring: touring);
     }
   }
 
@@ -656,12 +621,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
 
 /// Kartu gelap di atas saat riding: status jalur.
 class _RideHud extends StatelessWidget {
-  const _RideHud({
-    required this.progress,
-    required this.heading,
-    required this.hasRoute,
-    required this.destination,
-  });
+  const _RideHud({required this.progress, required this.heading, required this.hasRoute, required this.destination});
   final RouteProgress? progress;
   final DeviceHeading? heading;
   final bool hasRoute;
@@ -671,22 +631,14 @@ class _RideHud extends StatelessWidget {
   Widget build(BuildContext context) {
     final off = progress?.isOffRoute ?? false;
     final (IconData icon, String title, String subtitle) = switch (()) {
-      _ when heading == null => (
-        Icons.gps_not_fixed_rounded,
-        'Mencari GPS…',
-        'Pastikan lokasi aktif',
-      ),
+      _ when heading == null => (Icons.gps_not_fixed_rounded, 'Mencari GPS…', 'Pastikan lokasi aktif'),
       _ when !hasRoute => (Icons.explore_rounded, 'Bebas', 'Touring ini belum punya rute'),
       _ when off => (
         Icons.wrong_location_rounded,
         'Keluar rute',
         '${progress!.offRouteM.round()} m dari jalur rombongan',
       ),
-      _ => (
-        Icons.straight_rounded,
-        'Di jalur',
-        destination == null ? 'Ikuti garis hitam' : 'menuju $destination',
-      ),
+      _ => (Icons.straight_rounded, 'Di jalur', destination == null ? 'Ikuti garis hitam' : 'menuju $destination'),
     };
     return Glass(
       dark: true,
@@ -766,12 +718,7 @@ class _ConvoyChip extends StatelessWidget {
 
 /// Bar bawah saat riding: sisa jarak, rombongan, SOS.
 class _RideBar extends StatelessWidget {
-  const _RideBar({
-    required this.progress,
-    required this.summary,
-    required this.onConvoy,
-    required this.onSos,
-  });
+  const _RideBar({required this.progress, required this.summary, required this.onConvoy, required this.onSos});
   final RouteProgress? progress;
   final RouteSummary? summary;
   final VoidCallback onConvoy;
@@ -808,10 +755,7 @@ class _RideBar extends StatelessWidget {
                         Text.rich(
                           TextSpan(
                             children: [
-                              TextSpan(
-                                text: i < 0 ? label : label.substring(0, i),
-                                style: num2(size: 40),
-                              ),
+                              TextSpan(text: i < 0 ? label : label.substring(0, i), style: num2(size: 40)),
                               if (i >= 0)
                                 TextSpan(
                                   text: label.substring(i),
@@ -869,11 +813,7 @@ class _RideBar extends StatelessWidget {
                       ),
                       Text(
                         'tahan',
-                        style: ui2(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
+                        style: ui2(size: 11, weight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.9)),
                       ),
                     ],
                   ),
@@ -907,9 +847,7 @@ class _SosCard extends ConsumerWidget {
     final mine = alert.uid == uid;
     final sender = convoy.entries.where((e) => e.uid == alert.uid).firstOrNull;
     final delta = sender?.deltaM;
-    final ago = alert.createdAt == null
-        ? 'baru saja'
-        : _ago(DateTime.now().difference(alert.createdAt!));
+    final ago = alert.createdAt == null ? 'baru saja' : _ago(DateTime.now().difference(alert.createdAt!));
     return MapCard(
       padding: const EdgeInsets.all(22),
       child: Column(
@@ -931,10 +869,7 @@ class _SosCard extends ConsumerWidget {
                 ),
               ),
               if (delta != null && !mine)
-                Text(
-                  metersLabel(delta, signed: true),
-                  style: num2(size: 16, color: const Color(0xFF666666)),
-                ),
+                Text(metersLabel(delta, signed: true), style: num2(size: 16, color: const Color(0xFF666666))),
             ],
           ),
           const SizedBox(height: 14),
@@ -976,11 +911,7 @@ class _SosCard extends ConsumerWidget {
               if (!mine && alert.hasLocation) ...[
                 Expanded(
                   flex: 14,
-                  child: _CardButton(
-                    label: 'Lihat lokasi',
-                    color: Ink2.sos,
-                    onTap: () => onFocus(alert),
-                  ),
+                  child: _CardButton(label: 'Lihat lokasi', color: Ink2.sos, onTap: () => onFocus(alert)),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -1132,8 +1063,7 @@ class _MemberSheet extends StatelessWidget {
     final dLat = rad(b.lat - a.lat);
     final dLng = rad(b.lng - a.lng);
     final h =
-        math.pow(math.sin(dLat / 2), 2) +
-        math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
+        math.pow(math.sin(dLat / 2), 2) + math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
     final meters = 2 * r * math.asin(math.sqrt(h));
     return meters < 1000 ? '${meters.round()} m' : '${(meters / 1000).toStringAsFixed(1)} km';
   }
