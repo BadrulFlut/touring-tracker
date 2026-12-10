@@ -20,16 +20,26 @@ class LocationPickerScreen extends ConsumerStatefulWidget {
   final String title;
   final Place? initial;
 
-  static Future<PickedPlace?> open(BuildContext context, {required String title, Place? initial}) =>
-      Navigator.of(context).push<PickedPlace>(
-        MaterialPageRoute(builder: (_) => LocationPickerScreen(title: title, initial: initial)),
-      );
+  static Future<PickedPlace?> open(BuildContext context, {required String title, Place? initial}) {
+    // Tutup keyboard dulu: kalau field di layar asal masih fokus, keyboard muncul lagi tepat saat
+    // peta ditutup. Peta (platform view) yang berubah ukuran di tengah pembongkaran bisa membuat
+    // aplikasi crash di sebagian HP.
+    FocusManager.instance.primaryFocus?.unfocus();
+    return Navigator.of(context).push<PickedPlace>(
+      MaterialPageRoute(
+        builder: (_) => LocationPickerScreen(title: title, initial: initial),
+      ),
+    );
+  }
 
   @override
   ConsumerState<LocationPickerScreen> createState() => _LocationPickerScreenState();
 }
 
 class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
+  /// Perkiraan tinggi panel bawah (nama titik + petunjuk + tombol) untuk ruang di bawah peta.
+  static const _panelHeight = 200.0;
+
   MapLibreMapController? _map;
   final _search = TextEditingController();
   late final _name = TextEditingController(text: widget.initial?.name ?? '');
@@ -41,9 +51,8 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   String? _province;
   String? _city;
 
-  LatLng get _initialTarget => widget.initial?.hasCoordinate == true
-      ? LatLng(widget.initial!.lat!, widget.initial!.lng!)
-      : defaultCenter;
+  LatLng get _initialTarget =>
+      widget.initial?.hasCoordinate == true ? LatLng(widget.initial!.lat!, widget.initial!.lng!) : defaultCenter;
 
   @override
   void dispose() {
@@ -112,114 +121,140 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   }
 
   void _confirm() {
+    FocusManager.instance.primaryFocus?.unfocus();
     final target = _map?.cameraPosition?.target ?? _initialTarget;
     final name = _name.text.trim().isEmpty ? widget.title : _name.text.trim();
-    Navigator.pop<PickedPlace>(
-      context,
-      (place: Place(name: name, lat: target.latitude, lng: target.longitude), province: _province, city: _city),
-    );
+    Navigator.pop<PickedPlace>(context, (
+      place: Place(name: name, lat: target.latitude, lng: target.longitude),
+      province: _province,
+      city: _city,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
-      body: Column(
+      // Peta tidak ikut mengecil saat keyboard muncul (ukuran platform view tetap); panel bawah
+      // yang naik mengikuti keyboard.
+      resizeToAvoidBottomInset: false,
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: TextField(
-              controller: _search,
-              onChanged: _onQuery,
-              onSubmitted: (q) => _onQuery(q, now: true),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Cari tempat, mis. "SPBU Cibubur"',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _searching
-                    ? const Padding(
-                        padding: EdgeInsets.all(14),
-                        child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                      )
-                    : null,
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  controller: _search,
+                  onChanged: _onQuery,
+                  onSubmitted: (q) => _onQuery(q, now: true),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Cari tempat, mis. "SPBU Cibubur"',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searching
+                        ? const Padding(
+                            padding: EdgeInsets.all(14),
+                            child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                          )
+                        : null,
+                  ),
+                ),
               ),
-            ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    MapLibreMap(
+                      styleString: mapStyleUrl,
+                      initialCameraPosition: CameraPosition(
+                        target: _initialTarget,
+                        zoom: widget.initial?.hasCoordinate == true ? 16 : 11,
+                      ),
+                      trackCameraPosition: true,
+                      myLocationEnabled: true,
+                      onMapCreated: (c) => _map = c,
+                    ),
+                    // Pin di tengah: ujung bawah ikon = titik yang dipilih.
+                    IgnorePointer(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 44),
+                          child: Icon(Icons.location_on_rounded, size: 48, color: scheme.primary),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 16,
+                      bottom: 16,
+                      child: FloatingActionButton.small(
+                        heroTag: 'my-location',
+                        onPressed: _myLocation,
+                        child: const Icon(Icons.my_location_rounded),
+                      ),
+                    ),
+                    if (_results.isEmpty && _emptyFor != null)
+                      Material(
+                        elevation: 4,
+                        color: scheme.surface,
+                        child: ListTile(
+                          leading: const Icon(Icons.search_off_rounded),
+                          title: Text('Tidak ada hasil untuk "$_emptyFor"'),
+                          subtitle: const Text('Coba kata lain, atau geser peta lalu letakkan pin manual.'),
+                        ),
+                      ),
+                    if (_results.isNotEmpty)
+                      Material(
+                        elevation: 4,
+                        color: scheme.surface,
+                        child: ListView(
+                          shrinkWrap: true,
+                          children: [
+                            for (final r in _results)
+                              ListTile(
+                                leading: const Icon(Icons.place_outlined),
+                                title: Text(r.place.name),
+                                subtitle: Text(r.address, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                onTap: () => _select(r),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(height: _panelHeight + safeBottom),
+            ],
           ),
-          Expanded(
-            child: Stack(
-              children: [
-                MapLibreMap(
-                  styleString: mapStyleUrl,
-                  initialCameraPosition: CameraPosition(target: _initialTarget, zoom: widget.initial?.hasCoordinate == true ? 16 : 11),
-                  trackCameraPosition: true,
-                  myLocationEnabled: true,
-                  onMapCreated: (c) => _map = c,
-                ),
-                // Pin di tengah: ujung bawah ikon = titik yang dipilih.
-                IgnorePointer(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 44),
-                      child: Icon(Icons.location_on_rounded, size: 48, color: scheme.primary),
-                    ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: insets,
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: _name,
+                        decoration: const InputDecoration(labelText: 'Nama titik'),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Pastikan pin berada tepat di jalan yang bisa dilalui motor.',
+                        style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton(onPressed: _confirm, child: const Text('Pakai titik ini')),
+                    ],
                   ),
                 ),
-                Positioned(
-                  right: 16,
-                  bottom: 16,
-                  child: FloatingActionButton.small(
-                    heroTag: 'my-location',
-                    onPressed: _myLocation,
-                    child: const Icon(Icons.my_location_rounded),
-                  ),
-                ),
-                if (_results.isEmpty && _emptyFor != null)
-                  Material(
-                    elevation: 4,
-                    color: scheme.surface,
-                    child: ListTile(
-                      leading: const Icon(Icons.search_off_rounded),
-                      title: Text('Tidak ada hasil untuk "$_emptyFor"'),
-                      subtitle: const Text('Coba kata lain, atau geser peta lalu letakkan pin manual.'),
-                    ),
-                  ),
-                if (_results.isNotEmpty)
-                  Material(
-                    elevation: 4,
-                    color: scheme.surface,
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final r in _results)
-                          ListTile(
-                            leading: const Icon(Icons.place_outlined),
-                            title: Text(r.place.name),
-                            subtitle: Text(r.address, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            onTap: () => _select(r),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(controller: _name, decoration: const InputDecoration(labelText: 'Nama titik')),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Pastikan pin berada tepat di jalan yang bisa dilalui motor.',
-                    style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton(onPressed: _confirm, child: const Text('Pakai titik ini')),
-                ],
               ),
             ),
           ),

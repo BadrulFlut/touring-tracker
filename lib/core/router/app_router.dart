@@ -44,6 +44,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
+    observers: [_UnfocusObserver()],
     navigatorKey: _rootNavigatorKey,
     initialLocation: Routes.splash,
     refreshListenable: refresh,
@@ -93,3 +94,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+
+/// Tutup keyboard setiap kali pindah halaman. Keyboard yang muncul/hilang saat halaman berisi peta
+/// sedang dibuka/ditutup mengubah ukuran platform view peta di tengah transisi — sumber crash di
+/// sebagian HP.
+class _UnfocusObserver extends NavigatorObserver {
+  void _unfocus() => FocusManager.instance.primaryFocus?.unfocus();
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _unfocus();
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _unfocus();
+}
