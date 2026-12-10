@@ -465,49 +465,40 @@ String metersLabel(double m, {bool signed = false}) {
   return '$sign${(a / 1000).toStringAsFixed(1).replaceAll('.', ',')} km';
 }
 
-/// Logo Touring Tracker: jalur berkelok dengan tiga rider (rombongan) di atasnya.
+/// Logo Touring Tracker: jalan membentang ke pegunungan.
 /// Bentuk yang sama dipakai untuk ikon launcher (tool/make_icon.py).
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 40});
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: size,
-    height: size,
-    child: CustomPaint(painter: _LogoPainter()),
-  );
+  Widget build(BuildContext context) => SizedBox(width: size, height: size, child: CustomPaint(painter: _LogoPainter()));
 }
 
 class _LogoPainter extends CustomPainter {
-  static Offset _bez(double t, Size s) {
-    const p0 = Offset(0.25, 0.78), p1 = Offset(0.25, 0.48), p2 = Offset(0.75, 0.60), p3 = Offset(0.75, 0.28);
-    final u = 1 - t;
-    final p = p0 * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + p3 * (t * t * t);
-    return Offset(p.dx * s.width, p.dy * s.height);
-  }
-
   @override
   void paint(Canvas canvas, Size s) {
     final w = s.width;
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(w * 0.28)), Paint()..color = Ink2.accent);
-    final path = Path()..moveTo(_bez(0, s).dx, _bez(0, s).dy);
-    for (var i = 1; i <= 40; i++) {
-      final p = _bez(i / 40, s);
-      path.lineTo(p.dx, p.dy);
-    }
+    Offset p(double x, double y) => Offset(x * w, y * s.height);
+    Path poly(List<Offset> pts) => Path()..addPolygon(pts, true);
+    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(w * 0.23)), Paint()..color = Ink2.accent);
+    // Pegunungan + salju.
     canvas.drawPath(
-      path,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.13
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
+      poly([p(0.10, 0.56), p(0.30, 0.30), p(0.43, 0.44), p(0.60, 0.20), p(0.90, 0.56)]),
+      Paint()..color = Ink2.ink,
     );
-    for (final (t, r) in [(0.12, 0.045), (0.45, 0.045), (0.86, 0.068)]) {
-      final c = _bez(t, s);
-      canvas.drawCircle(c, w * r, Paint()..color = Ink2.ink);
+    canvas.drawPath(
+      poly([p(0.60, 0.20), p(0.675, 0.29), p(0.635, 0.27), p(0.60, 0.30), p(0.565, 0.27), p(0.536, 0.29)]),
+      Paint()..color = Colors.white,
+    );
+    // Jalan melebar ke depan + marka tengah.
+    canvas.drawPath(poly([p(0.47, 0.56), p(0.53, 0.56), p(0.80, 0.92), p(0.20, 0.92)]), Paint()..color = Colors.white);
+    for (final (y0, y1) in [(0.575, 0.625), (0.68, 0.75), (0.80, 0.88)]) {
+      final w0 = 0.006 + 0.022 * (y0 - 0.56) / 0.36, w1 = 0.006 + 0.022 * (y1 - 0.56) / 0.36;
+      canvas.drawPath(
+        poly([p(0.5 - w0, y0), p(0.5 + w0, y0), p(0.5 + w1, y1), p(0.5 - w1, y1)]),
+        Paint()..color = Ink2.accent,
+      );
     }
   }
 
