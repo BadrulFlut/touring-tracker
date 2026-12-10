@@ -75,8 +75,10 @@ class Glass extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: r,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        // .grouped: semua Glass di satu BackdropGroup berbagi satu tangkapan latar, jadi peta di
+        // belakangnya cukup di-blur sekali per frame (bukan sekali per tombol/kartu).
+        child: BackdropFilter.grouped(
+          filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             height: height,
             width: width,

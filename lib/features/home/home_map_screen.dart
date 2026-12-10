@@ -35,6 +35,12 @@ class _HomeMapScreenState extends ConsumerState<HomeMapScreen> {
   String? _selectedId;
   String? _drawnFor;
 
+  @override
+  void dispose() {
+    _routeLayer?.dispose();
+    super.dispose();
+  }
+
   /// Touring yang ditampilkan: pilihan user, lalu yang sedang berlangsung, lalu yang paling dekat jadwalnya.
   Touring? _featured(List<Touring> list, String? uid) {
     if (list.isEmpty) return null;

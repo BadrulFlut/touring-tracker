@@ -1,5 +1,6 @@
 package id.touring.touring_tracker.routing
 
+import id.touring.touring_tracker.core.Background
 import android.content.Context
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -47,7 +48,7 @@ class RouteModule(
             "current" -> {
                 val ref = db.collection("tourings").document(Args(args).string("touringId"))
                     .collection("route").document("current")
-                val registration = ref.addSnapshotListener { snap, error ->
+                val registration = ref.addSnapshotListener(Background.parse) { snap, error ->
                     if (error != null) return@addSnapshotListener emitter.error("FIRESTORE_${error.code.name}", error.message ?: "")
                     if (snap == null || !snap.exists()) return@addSnapshotListener emitter.data(null)
                     @Suppress("UNCHECKED_CAST")
@@ -55,7 +56,14 @@ class RouteModule(
                     val doc = Codec.doc(snap).orEmpty().toMutableMap()
                     doc.remove("legs")
                     // Flutter menerima Float64List [lat, lng, lat, lng, ...].
-                    doc["coords"] = legs.map { Polyline.decode(it) }.fold(DoubleArray(0)) { acc, d -> acc + d }
+                    val parts = legs.map { Polyline.decode(it) }
+                    val coords = DoubleArray(parts.sumOf { it.size })
+                    var at = 0
+                    for (part in parts) {
+                        part.copyInto(coords, at)
+                        at += part.size
+                    }
+                    doc["coords"] = coords
                     emitter.data(doc)
                 }
                 Subscription { registration.remove() }

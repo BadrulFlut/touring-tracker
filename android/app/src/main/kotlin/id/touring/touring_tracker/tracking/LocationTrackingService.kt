@@ -82,12 +82,22 @@ class LocationTrackingService : Service() {
         }
 
         Notifications.ensureChannels(this)
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            buildNotification(),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0,
-        )
+        // Saat sistem menjalankan ulang service ini di latar belakang (START_REDELIVER_INTENT setelah
+        // proses dimatikan), Android 12+ bisa menolak foreground service lokasi dan melempar
+        // ForegroundServiceStartNotAllowedException/SecurityException. Tanpa try/catch, itu
+        // menutup paksa seluruh aplikasi.
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                buildNotification(),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0,
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "startForeground ditolak sistem, berhenti berbagi", e)
+            shutdown()
+            return START_NOT_STICKY
+        }
 
         if (touringId != id) {
             touringId = id
@@ -297,7 +307,10 @@ class LocationTrackingService : Service() {
         }
 
         fun stop(context: Context) {
-            context.startService(Intent(context, LocationTrackingService::class.java).setAction(ACTION_STOP))
+            // startService dari latar belakang dilempar IllegalStateException di Android 8+.
+            runCatching {
+                context.startService(Intent(context, LocationTrackingService::class.java).setAction(ACTION_STOP))
+            }.onFailure { context.stopService(Intent(context, LocationTrackingService::class.java)) }
         }
     }
 }

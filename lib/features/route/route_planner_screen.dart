@@ -62,13 +62,26 @@ class _PlannerState extends ConsumerState<_Planner> {
     }
   }
 
+  @override
+  void dispose() {
+    _layer?.dispose();
+    _map = null;
+    super.dispose();
+  }
+
   Future<void> _redraw() async {
-    if (!_styleReady || _layer == null) return;
+    if (!mounted || !_styleReady || _layer == null) return;
     final route = ref.read(touringRouteProvider(t.id)).value;
     await _layer!.render(route: route, points: _points);
+    final map = _map;
+    if (!mounted || map == null) return;
     if (!_fitted && (route != null || _points.any((p) => p.hasCoordinate))) {
       _fitted = true;
-      await RouteLayer.fit(_map!, route: route, points: _points, bottomPadding: 40);
+      try {
+        await RouteLayer.fit(map, route: route, points: _points, bottomPadding: 40);
+      } catch (_) {
+        // Peta sudah ditutup.
+      }
     }
   }
 

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -17,8 +18,33 @@ class RouteLayer {
   final _circles = <Circle>[];
   final _symbols = <Symbol>[];
 
-  Future<void> render({TouringRoute? route, required List<Place> points}) async {
+  Future<void> _queue = Future.value();
+  int _gen = 0;
+  bool _disposed = false;
+
+  /// Peta sudah ditutup: abaikan render berikutnya.
+  void dispose() => _disposed = true;
+
+  /// Render dijalankan berurutan; kalau ada beberapa permintaan beruntun (mis. snapshot Firestore
+  /// lokal lalu server), hanya yang terakhir yang digambar. Tanpa ini dua render bisa saling
+  /// menghapus/menambah anotasi yang sama di tengah jalan.
+  Future<void> render({TouringRoute? route, required List<Place> points}) {
+    final gen = ++_gen;
+    return _queue = _queue.then((_) async {
+      if (_disposed || gen != _gen) return;
+      try {
+        await _render(route: route, points: points, gen: gen);
+      } catch (e) {
+        // Peta ditutup/di-reload di tengah render — bukan kesalahan fatal.
+        debugPrint('RouteLayer.render dilewati: $e');
+      }
+    });
+  }
+
+  Future<void> _render({TouringRoute? route, required List<Place> points, required int gen}) async {
+    bool stale() => _disposed || gen != _gen;
     await clear();
+    if (stale()) return;
     if (route != null && route.length >= 2) {
       final geometry = [for (var i = 0; i < route.length; i++) LatLng(route.latAt(i), route.lngAt(i))];
       _lines.add(await map.addLine(LineOptions(
@@ -27,6 +53,7 @@ class RouteLayer {
         lineWidth: 9,
         lineJoin: 'round',
       )));
+      if (stale()) return;
       _lines.add(await map.addLine(LineOptions(
         geometry: geometry,
         lineColor: MapColors.route,
@@ -36,6 +63,7 @@ class RouteLayer {
     }
     for (var i = 0; i < points.length; i++) {
       final p = points[i];
+      if (stale()) return;
       if (!p.hasCoordinate) continue;
       final isStart = i == 0;
       final isFinish = i == points.length - 1 && points.length > 1;
@@ -61,12 +89,15 @@ class RouteLayer {
   }
 
   Future<void> clear() async {
-    if (_lines.isNotEmpty) await map.removeLines(_lines);
-    if (_circles.isNotEmpty) await map.removeCircles(_circles);
-    if (_symbols.isNotEmpty) await map.removeSymbols(_symbols);
+    // Kosongkan daftar dulu supaya panggilan lain tidak menghapus anotasi yang sama dua kali.
+    final lines = [..._lines], circles = [..._circles], symbols = [..._symbols];
     _lines.clear();
     _circles.clear();
     _symbols.clear();
+    if (_disposed) return;
+    if (lines.isNotEmpty) await map.removeLines(lines);
+    if (circles.isNotEmpty) await map.removeCircles(circles);
+    if (symbols.isNotEmpty) await map.removeSymbols(symbols);
   }
 
   /// Arahkan kamera agar seluruh rute/titik terlihat.

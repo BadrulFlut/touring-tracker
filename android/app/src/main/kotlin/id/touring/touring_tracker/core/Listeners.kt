@@ -8,7 +8,7 @@ import id.touring.touring_tracker.bridge.Subscription
 /** Snapshot listener Firestore -> Emitter. */
 object Listeners {
     fun query(query: Query, emitter: Emitter, sortBy: String? = "createdAt", descending: Boolean = true): Subscription {
-        val registration = query.addSnapshotListener { snap, error ->
+        val registration = query.addSnapshotListener(Background.parse) { snap, error ->
             if (error != null) {
                 emitter.error("FIRESTORE_${error.code.name}", error.message ?: "")
                 return@addSnapshotListener
@@ -24,7 +24,7 @@ object Listeners {
     }
 
     fun document(ref: DocumentReference, emitter: Emitter): Subscription {
-        val registration = ref.addSnapshotListener { snap, error ->
+        val registration = ref.addSnapshotListener(Background.parse) { snap, error ->
             if (error != null) {
                 emitter.error("FIRESTORE_${error.code.name}", error.message ?: "")
                 return@addSnapshotListener

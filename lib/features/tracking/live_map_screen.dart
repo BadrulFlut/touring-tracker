@@ -62,6 +62,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   RouteProgress? _progress;
 
   final _convoy = ValueNotifier(const Convoy(entries: [], total: 0));
+  final _sheetExtent = ValueNotifier<double?>(null);
 
   @override
   void initState() {
@@ -73,7 +74,9 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
 
   @override
   void dispose() {
+    _routeLayer?.dispose();
     _convoy.dispose();
+    _sheetExtent.dispose();
     _headingSub?.cancel();
     _mockSub?.cancel();
     _mock?.dispose();
@@ -85,20 +88,21 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     final touring = ref.watch(touringProvider(widget.touringId)).value;
     final uid = ref.watch(currentUidProvider);
     final positions = _withMock(
-      ref.watch(livePositionsProvider(widget.touringId)).value ??
-          const <LivePosition>[],
+      ref.watch(livePositionsProvider(widget.touringId)).value ?? const <LivePosition>[],
       uid,
     );
     final route = ref.watch(touringRouteProvider(widget.touringId)).value;
     final members = touring == null
         ? const []
-        : ref.watch(groupMembersProvider(touring.groupId)).value ??
-              const <AppUser>[];
+        : ref.watch(groupMembersProvider(touring.groupId)).value ?? const <AppUser>[];
     final names = <String, String>{
       for (final m in members) m.uid: m.name,
       for (final r in MockConvoy.riders) r.uid: r.name,
     };
     final sharing = ref.watch(activeTrackingProvider).value == widget.touringId;
+    // Tinggi minimum sheet cukup untuk judul (+ tombol bagikan) di atas navigasi sistem.
+    final screenH = MediaQuery.sizeOf(context).height;
+    final sheetMin = ((sharing ? 76.0 : 148.0) + MediaQuery.paddingOf(context).bottom) / screenH;
     final convoy = Convoy.build(
       touring: touring,
       route: route,
@@ -109,28 +113,16 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _convoy.value = convoy;
     });
-    final sos =
-        ref.watch(activeSosProvider(widget.touringId)).value ??
-        const <SosAlert>[];
+    final sos = ref.watch(activeSosProvider(widget.touringId)).value ?? const <SosAlert>[];
 
     ref.listen(
       touringRouteProvider(widget.touringId),
       (_, next) => _drawRoute(next.value, touring),
     );
-    ref.listen(
-      livePositionsProvider(widget.touringId),
-      (_, _) => _refreshMarkers(),
-    );
-    ref.listen(
-      activeSosProvider(widget.touringId),
-      (_, _) => _refreshMarkers(),
-    );
-    final canSos =
-        touring != null && (touring.isParticipant(uid) || touring.isAdmin(uid));
-    ref.listen(
-      groupMembersProvider(touring?.groupId ?? ''),
-      (_, _) => _refreshMarkers(),
-    );
+    ref.listen(livePositionsProvider(widget.touringId), (_, _) => _refreshMarkers());
+    ref.listen(activeSosProvider(widget.touringId), (_, _) => _refreshMarkers());
+    final canSos = touring != null && (touring.isParticipant(uid) || touring.isAdmin(uid));
+    ref.listen(groupMembersProvider(touring?.groupId ?? ''), (_, _) => _refreshMarkers());
 
     return PopScope(
       canPop: widget.ride || !_navigating,
@@ -145,24 +137,15 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                 actions: [
                   if (kDebugMode)
                     IconButton(
-                      tooltip: _mock == null
-                          ? 'Simulasi rombongan'
-                          : 'Hentikan simulasi',
-                      icon: Icon(
-                        _mock == null
-                            ? Icons.science_outlined
-                            : Icons.science_rounded,
-                      ),
-                      color: _mock == null
-                          ? null
-                          : Theme.of(context).colorScheme.primary,
+                      tooltip: _mock == null ? 'Simulasi rombongan' : 'Hentikan simulasi',
+                      icon: Icon(_mock == null ? Icons.science_outlined : Icons.science_rounded),
+                      color: _mock == null ? null : Theme.of(context).colorScheme.primary,
                       onPressed: _toggleMock,
                     ),
                   IconButton(
                     tooltip: 'Lihat semua',
                     icon: const Icon(Icons.fit_screen_rounded),
-                    onPressed: () =>
-                        _fitAll(positions, route: route, touring: touring),
+                    onPressed: () => _fitAll(positions, route: route, touring: touring),
                   ),
                 ],
               ),
@@ -177,10 +160,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
               },
               child: MapLibreMap(
                 styleString: mapStyleUrl,
-                initialCameraPosition: const CameraPosition(
-                  target: defaultCenter,
-                  zoom: 11,
-                ),
+                initialCameraPosition: const CameraPosition(target: defaultCenter, zoom: 11),
                 myLocationEnabled: sharing && !_navigating,
                 compassEnabled: !_navigating,
                 onMapCreated: (c) {
@@ -191,10 +171,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                 },
                 onStyleLoadedCallback: () async {
                   _styleReady = true;
-                  await _drawRoute(
-                    ref.read(touringRouteProvider(widget.touringId)).value,
-                    touring,
-                  );
+                  await _drawRoute(ref.read(touringRouteProvider(widget.touringId)).value, touring);
                   _refreshMarkers();
                 },
               ),
@@ -264,10 +241,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                           setState(() => _following = true);
                           _followCamera(animate: true);
                         },
-                        icon: const Icon(
-                          Icons.navigation_rounded,
-                          color: Ink2.ink,
-                        ),
+                        icon: const Icon(Icons.navigation_rounded, color: Ink2.ink),
                       ),
                     ],
                   ],
@@ -289,9 +263,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                         progress: _progress,
                         summary: route?.summary,
                         onConvoy: _openConvoy,
-                        onSos: canSos
-                            ? () => showSendSosSheet(context, ref, touring)
-                            : null,
+                        onSos: canSos ? () => showSendSosSheet(context, ref, touring) : null,
                       ),
               ),
             ] else ...[
@@ -302,39 +274,68 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                   right: 12,
                   child: ActiveSosBanner(touring: touring, onFocus: _focusSos),
                 ),
-              if (canSos)
-                Positioned(
-                  left: 16,
-                  bottom: MediaQuery.sizeOf(context).height * 0.30,
-                  child: SosButton(
-                    onPressed: () => showSendSosSheet(context, ref, touring),
-                  ),
-                ),
-              Positioned(
-                right: 16,
-                bottom: MediaQuery.sizeOf(context).height * 0.30,
-                child: FloatingActionButton.extended(
-                  heroTag: 'nav',
-                  onPressed: _startNavigation,
-                  icon: const Icon(Icons.navigation_rounded),
-                  label: const Text('Navigasi'),
-                ),
+              // Tombol mengambang menempel di atas tepi sheet, ikut naik-turun, dan memudar saat sheet dibuka lebar.
+              ValueListenableBuilder<double?>(
+                valueListenable: _sheetExtent,
+                builder: (context, extent, _) {
+                  final h = MediaQuery.sizeOf(context).height;
+                  final e = extent ?? sheetMin;
+                  final bottom = e * h + 16;
+                  final hide = e > 0.5;
+                  return Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: hide,
+                      child: AnimatedOpacity(
+                        opacity: hide ? 0 : 1,
+                        duration: const Duration(milliseconds: 180),
+                        child: Stack(
+                          children: [
+                            if (canSos)
+                              Positioned(
+                                left: 16,
+                                bottom: bottom,
+                                child: SosButton(
+                                  onPressed: () => showSendSosSheet(context, ref, touring),
+                                ),
+                              ),
+                            Positioned(
+                              right: 16,
+                              bottom: bottom,
+                              child: FloatingActionButton.extended(
+                                heroTag: 'nav',
+                                onPressed: _startNavigation,
+                                icon: const Icon(Icons.navigation_rounded),
+                                label: const Text('Navigasi'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-              DraggableScrollableSheet(
-                initialChildSize: 0.28,
-                minChildSize: 0.12,
-                maxChildSize: 0.7,
-                builder: (context, controller) => _MemberSheet(
-                  controller: controller,
-                  positions: positions,
-                  names: names,
-                  touring: touring,
-                  me: positions.where((p) => p.uid == uid).firstOrNull,
-                  sharing: sharing,
-                  onStartSharing: () =>
-                      startSharing(context, ref, widget.touringId),
-                  onFocus: (p) => _map?.animateCamera(
-                    CameraUpdate.newLatLngZoom(LatLng(p.lat, p.lng), 15),
+              NotificationListener<DraggableScrollableNotification>(
+                onNotification: (n) {
+                  _sheetExtent.value = n.extent;
+                  return false;
+                },
+                child: DraggableScrollableSheet(
+                  initialChildSize: sheetMin,
+                  minChildSize: sheetMin,
+                  maxChildSize: 0.7,
+                  snap: true,
+                  snapSizes: [if (0.4 > sheetMin) 0.4],
+                  builder: (context, controller) => _MemberSheet(
+                    controller: controller,
+                    positions: positions,
+                    names: names,
+                    touring: touring,
+                    me: positions.where((p) => p.uid == uid).firstOrNull,
+                    sharing: sharing,
+                    onStartSharing: () => startSharing(context, ref, widget.touringId),
+                    onFocus: (p) =>
+                        _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(p.lat, p.lng), 15)),
                   ),
                 ),
               ),
@@ -363,15 +364,23 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
             children: [
               Text('Selesai riding?', style: num2(size: 30, weight: FontWeight.w500)),
               const SizedBox(height: 8),
-              Text('Lokasimu masih dibagikan ke rombongan. Hentikan kalau kamu sudah sampai atau berpisah.',
-                  style: ui2(size: 15, color: Ink2.muted, height: 1.4)),
+              Text(
+                'Lokasimu masih dibagikan ke rombongan. Hentikan kalau kamu sudah sampai atau berpisah.',
+                style: ui2(size: 15, color: Ink2.muted, height: 1.4),
+              ),
               const SizedBox(height: 20),
               SizedBox(
                 height: 60,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  style: FilledButton.styleFrom(backgroundColor: Ink2.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                  child: Text('Berhenti bagikan lokasi', style: ui2(size: 17, weight: FontWeight.w800, color: Colors.white)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Ink2.ink,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: Text(
+                    'Berhenti bagikan lokasi',
+                    style: ui2(size: 17, weight: FontWeight.w800, color: Colors.white),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -379,8 +388,14 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                 height: 60,
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  style: FilledButton.styleFrom(backgroundColor: Ink2.soft, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                  child: Text('Tutup peta, tetap bagikan', style: ui2(size: 17, weight: FontWeight.w800)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Ink2.soft,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: Text(
+                    'Tutup peta, tetap bagikan',
+                    style: ui2(size: 17, weight: FontWeight.w800),
+                  ),
                 ),
               ),
             ],
@@ -396,10 +411,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   Future<void> _openConvoy() async {
     final picked = await ConvoyScreen.open(context, _convoy);
     if (picked == null || !mounted) return;
-    final p = _convoy.value.entries
-        .where((e) => e.uid == picked)
-        .firstOrNull
-        ?.position;
+    final p = _convoy.value.entries.where((e) => e.uid == picked).firstOrNull?.position;
     if (p == null) return;
     setState(() => _following = false);
     _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(p.lat, p.lng), 16.5));
@@ -408,9 +420,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   void _focusSos(SosAlert alert) {
     if (!alert.hasLocation) return;
     if (_navigating) setState(() => _following = false);
-    _map?.animateCamera(
-      CameraUpdate.newLatLngZoom(LatLng(alert.lat!, alert.lng!), 16.5),
-    );
+    _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(alert.lat!, alert.lng!), 16.5));
   }
 
   /// Posisi asli + rider simulasi; posisi saya diganti posisi simulasi.
@@ -449,9 +459,8 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     }
     final route = ref.read(touringRouteProvider(widget.touringId)).value;
     if (route == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Simulasi butuh rute touring.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Simulasi butuh rute touring.')));
       return;
     }
     final wasRiding = _navigating;
@@ -470,11 +479,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
       await _startNavigation();
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Simulasi rombongan berjalan. Tekan Navigasi untuk ikut.',
-          ),
-        ),
+        const SnackBar(content: Text('Simulasi rombongan berjalan. Tekan Navigasi untuk ikut.')),
       );
     }
   }
@@ -486,43 +491,37 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
         : await ref.read(trackingRepositoryProvider).requestPermissions();
     if (!mounted) return;
     if (status != null && !status.location) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Izin lokasi diperlukan untuk navigasi.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Izin lokasi diperlukan untuk navigasi.')));
       return;
     }
     var first = true;
     _resyncMarkersSoon();
     setState(() {
       _following = true;
-      _headingSub =
-          (mock?.me ?? ref.read(trackingRepositoryProvider).deviceHeading())
-              .listen(
-                (h) {
-                  final route = ref
-                      .read(touringRouteProvider(widget.touringId))
-                      .value;
-                  setState(() {
-                    _me = h;
-                    if (route != null) {
-                      _progress = RouteProgress.compute(route, h.lat, h.lng);
-                    }
-                  });
-                  if (_styleReady) {
-                    _puck?.update(lat: h.lat, lng: h.lng, bearing: h.bearing);
-                  }
-                  if (_following) _followCamera(animate: first);
-                  first = false;
-                },
-                onError: (Object e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppFailure.from(e).message)),
-                    );
-                  }
-                  _stopNavigation();
-                },
-              );
+      _headingSub = (mock?.me ?? ref.read(trackingRepositoryProvider).deviceHeading()).listen(
+        (h) {
+          final route = ref.read(touringRouteProvider(widget.touringId)).value;
+          setState(() {
+            _me = h;
+            if (route != null) {
+              _progress = RouteProgress.compute(route, h.lat, h.lng);
+            }
+          });
+          if (_styleReady) {
+            _puck?.update(lat: h.lat, lng: h.lng, bearing: h.bearing);
+          }
+          if (_following) _followCamera(animate: first);
+          first = false;
+        },
+        onError: (Object e) {
+          if (mounted) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(AppFailure.from(e).message)));
+          }
+          _stopNavigation();
+        },
+      );
     });
   }
 
@@ -564,8 +563,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     final route = ref.read(touringRouteProvider(widget.touringId)).value;
     final touring = ref.read(touringProvider(widget.touringId)).value;
     final positions =
-        ref.read(livePositionsProvider(widget.touringId)).value ??
-        const <LivePosition>[];
+        ref.read(livePositionsProvider(widget.touringId)).value ?? const <LivePosition>[];
     await _map?.animateCamera(CameraUpdate.tiltTo(0));
     await _map?.animateCamera(CameraUpdate.bearingTo(0));
     _fitAll(positions, route: route, touring: touring);
@@ -578,19 +576,11 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     if (!_styleReady || _routeLayer == null) return;
     await _routeLayer!.render(
       route: route,
-      points: [
-        ?touring?.meetingPoint,
-        ...?touring?.waypoints,
-        ?touring?.destination,
-      ],
+      points: [?touring?.meetingPoint, ...?touring?.waypoints, ?touring?.destination],
     );
   }
 
-  void _fitAll(
-    List<LivePosition> items, {
-    TouringRoute? route,
-    Touring? touring,
-  }) {
+  void _fitAll(List<LivePosition> items, {TouringRoute? route, Touring? touring}) {
     final map = _map;
     if (map == null) return;
     RouteLayer.fit(
@@ -616,13 +606,10 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
     );
     final members = touring == null
         ? const []
-        : ref.read(groupMembersProvider(touring.groupId)).value ??
-              const <AppUser>[];
+        : ref.read(groupMembersProvider(touring.groupId)).value ?? const <AppUser>[];
     final users = {for (final m in members) m.uid: m};
     final mockNames = {for (final r in MockConvoy.riders) r.uid: r.name};
-    final sos =
-        ref.read(activeSosProvider(widget.touringId)).value ??
-        const <SosAlert>[];
+    final sos = ref.read(activeSosProvider(widget.touringId)).value ?? const <SosAlert>[];
     final sosUids = {for (final a in sos) a.uid};
     final liveUids = {for (final p in items) p.uid};
     _members!.render([
@@ -643,9 +630,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
           ),
       // Pengirim SOS yang tidak sedang berbagi lokasi: pakai lokasi saat SOS dikirim.
       for (final a in sos)
-        if (a.hasLocation &&
-            !liveUids.contains(a.uid) &&
-            !(_navigating && a.uid == uid))
+        if (a.hasLocation && !liveUids.contains(a.uid) && !(_navigating && a.uid == uid))
           MemberMarker(
             uid: 'sos-${a.id}',
             lat: a.lat!,
@@ -691,11 +676,7 @@ class _RideHud extends StatelessWidget {
         'Mencari GPS…',
         'Pastikan lokasi aktif',
       ),
-      _ when !hasRoute => (
-        Icons.explore_rounded,
-        'Bebas',
-        'Touring ini belum punya rute',
-      ),
+      _ when !hasRoute => (Icons.explore_rounded, 'Bebas', 'Touring ini belum punya rute'),
       _ when off => (
         Icons.wrong_location_rounded,
         'Keluar rute',
@@ -728,10 +709,7 @@ class _RideHud extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: ui2(
-                    size: 13,
-                    color: Colors.white.withValues(alpha: 0.8),
-                  ),
+                  style: ui2(size: 13, color: Colors.white.withValues(alpha: 0.8)),
                 ),
               ],
             ),
@@ -754,17 +732,11 @@ class _ConvoyChip extends StatelessWidget {
     final (Color dot, Color text, String label) = sosCount > 0
         ? (Ink2.sos, Ink2.sosDeep, '$sosCount SOS aktif')
         : lag.isEmpty
-        ? (
-            Ink2.ok,
-            Ink2.ink,
-            'Rombongan utuh · ${convoy.together}/${convoy.total}',
-          )
+        ? (Ink2.ok, Ink2.ink, 'Rombongan utuh · ${convoy.together}/${convoy.total}')
         : (
             Ink2.warn,
             Ink2.warnInk,
-            lag.length == 1
-                ? '${lag.first.name} tertinggal'
-                : '${lag.length} rider tertinggal',
+            lag.length == 1 ? '${lag.first.name} tertinggal' : '${lag.length} rider tertinggal',
           );
     return Glass(
       height: 40,
@@ -843,10 +815,7 @@ class _RideBar extends StatelessWidget {
                               if (i >= 0)
                                 TextSpan(
                                   text: label.substring(i),
-                                  style: num2(
-                                    size: 18,
-                                    color: const Color(0xFF666666),
-                                  ),
+                                  style: num2(size: 18, color: const Color(0xFF666666)),
                                 ),
                             ],
                           ),
@@ -854,11 +823,7 @@ class _RideBar extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           _eta ?? 'sisa ke tujuan',
-                          style: ui2(
-                            size: 13,
-                            weight: FontWeight.w700,
-                            color: Ink2.muted,
-                          ),
+                          style: ui2(size: 13, weight: FontWeight.w700, color: Ink2.muted),
                         ),
                       ],
                     ),
@@ -874,10 +839,7 @@ class _RideBar extends StatelessWidget {
                         child: const SizedBox(
                           width: 56,
                           height: 56,
-                          child: Icon(
-                            Icons.groups_rounded,
-                            color: Colors.white,
-                          ),
+                          child: Icon(Icons.groups_rounded, color: Colors.white),
                         ),
                       ),
                     ),
@@ -903,11 +865,7 @@ class _RideBar extends StatelessWidget {
                     children: [
                       Text(
                         'SOS',
-                        style: num2(
-                          size: 28,
-                          weight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
+                        style: num2(size: 28, weight: FontWeight.w700, color: Colors.white),
                       ),
                       Text(
                         'tahan',
@@ -963,20 +921,13 @@ class _SosCard extends ConsumerWidget {
               Container(
                 width: 10,
                 height: 10,
-                decoration: const BoxDecoration(
-                  color: Ink2.sos,
-                  shape: BoxShape.circle,
-                ),
+                decoration: const BoxDecoration(color: Ink2.sos, shape: BoxShape.circle),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   mine ? 'SOS kamu · $ago' : 'SOS · $ago',
-                  style: ui2(
-                    size: 14,
-                    weight: FontWeight.w800,
-                    color: Ink2.sos,
-                  ),
+                  style: ui2(size: 14, weight: FontWeight.w800, color: Ink2.sos),
                 ),
               ),
               if (delta != null && !mine)
@@ -1009,16 +960,10 @@ class _SosCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      alert.note == null
-                          ? alert.type.label
-                          : '${alert.type.label} · ${alert.note}',
+                      alert.note == null ? alert.type.label : '${alert.type.label} · ${alert.note}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: ui2(
-                        size: 16,
-                        weight: FontWeight.w700,
-                        color: const Color(0xFF444444),
-                      ),
+                      style: ui2(size: 16, weight: FontWeight.w700, color: const Color(0xFF444444)),
                     ),
                   ],
                 ),
@@ -1046,12 +991,8 @@ class _SosCard extends ConsumerWidget {
                   color: Ink2.ink,
                   onTap: () => runAction(
                     context,
-                    () => ref
-                        .read(sosRepositoryProvider)
-                        .resolve(touring.id, alert.id),
-                    success: mine
-                        ? 'SOS dibatalkan'
-                        : 'Ditandai sedang ditangani',
+                    () => ref.read(sosRepositoryProvider).resolve(touring.id, alert.id),
+                    success: mine ? 'SOS dibatalkan' : 'Ditandai sedang ditangani',
                   ),
                 ),
               ),
@@ -1070,11 +1011,7 @@ class _SosCard extends ConsumerWidget {
 }
 
 class _CardButton extends StatelessWidget {
-  const _CardButton({
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
+  const _CardButton({required this.label, required this.color, required this.onTap});
   final String label;
   final Color color;
   final VoidCallback onTap;
@@ -1087,9 +1024,7 @@ class _CardButton extends StatelessWidget {
         onPressed: onTap,
         style: FilledButton.styleFrom(
           backgroundColor: color,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
         child: Text(
           label,
@@ -1125,15 +1060,14 @@ class _MemberSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mockCount = positions.where((p) => p.uid.startsWith('mock-')).length;
-    final total =
-        (touring?.participantIds.length ?? positions.length) + mockCount;
+    final total = (touring?.participantIds.length ?? positions.length) + mockCount;
     return Material(
       elevation: 8,
       color: theme.colorScheme.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       child: ListView(
         controller: controller,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           Center(
             child: Container(
@@ -1148,9 +1082,7 @@ class _MemberSheet extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             '${positions.where((p) => !p.isStale).length} dari $total anggota terpantau',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           if (!sharing) ...[
             const SizedBox(height: 12),
@@ -1169,13 +1101,8 @@ class _MemberSheet extends StatelessWidget {
               title: Text(names[p.uid] ?? 'Rider'),
               subtitle: Text(_subtitle(p)),
               trailing: p.isStale
-                  ? Icon(
-                      Icons.signal_wifi_off_rounded,
-                      color: theme.colorScheme.error,
-                    )
-                  : Text(
-                      p.speedKmh == null ? '' : '${p.speedKmh!.round()} km/j',
-                    ),
+                  ? Icon(Icons.signal_wifi_off_rounded, color: theme.colorScheme.error)
+                  : Text(p.speedKmh == null ? '' : '${p.speedKmh!.round()} km/j'),
             ),
         ],
       ),
@@ -1206,13 +1133,9 @@ class _MemberSheet extends StatelessWidget {
     final dLng = rad(b.lng - a.lng);
     final h =
         math.pow(math.sin(dLat / 2), 2) +
-        math.cos(rad(a.lat)) *
-            math.cos(rad(b.lat)) *
-            math.pow(math.sin(dLng / 2), 2);
+        math.cos(rad(a.lat)) * math.cos(rad(b.lat)) * math.pow(math.sin(dLng / 2), 2);
     final meters = 2 * r * math.asin(math.sqrt(h));
-    return meters < 1000
-        ? '${meters.round()} m'
-        : '${(meters / 1000).toStringAsFixed(1)} km';
+    return meters < 1000 ? '${meters.round()} m' : '${(meters / 1000).toStringAsFixed(1)} km';
   }
 }
 

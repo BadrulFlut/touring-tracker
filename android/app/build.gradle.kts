@@ -10,6 +10,8 @@ plugins {
 // Plugin hanya dipasang kalau file ada, supaya proyek tetap bisa di-build sebelum Firebase disiapkan.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+    // Laporan crash otomatis (Firebase Console > Crashlytics) — gratis di paket Spark.
+    apply(plugin = "com.google.firebase.crashlytics")
 } else {
     logger.warn("touring_tracker: android/app/google-services.json belum ada — Firebase tidak aktif.")
 }
@@ -79,6 +81,8 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-database")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-crashlytics-ndk") // crash native (MapLibre)
 
     // Google Sign-In via Credential Manager
     implementation("androidx.credentials:credentials:1.5.0")

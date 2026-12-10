@@ -48,6 +48,7 @@ class _TouringTrackerAppState extends ConsumerState<TouringTrackerApp> {
       title: 'Touring Tracker',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      builder: (context, child) => BackdropGroup(child: child ?? const SizedBox.shrink()),
       darkTheme: AppTheme.dark(),
       routerConfig: ref.watch(routerProvider),
     );
