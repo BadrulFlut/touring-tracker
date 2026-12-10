@@ -43,7 +43,10 @@ Lokasi pakai RTDB (tagihan per GB), bukan Firestore (tagihan per operasi).
 3. Authentication > Sign-in method > aktifkan **Google**.
 4. Buat **Firestore** (region `asia-southeast2`) dan **Realtime Database** (`asia-southeast1`).
 5. Unduh `google-services.json` ke `android/app/`. Unduh ulang setelah langkah 3, karena file harus berisi `default_web_client_id`.
-6. Deploy rules: `firebase deploy --only firestore:rules,database`
+6. Pilih project Firebase-mu untuk CLI: `cp .firebaserc.example .firebaserc` lalu isi id project (atau `firebase use --add`).
+7. Deploy rules: `firebase deploy --only firestore:rules,database`
+
+`google-services.json` dan `.firebaserc` tidak di-commit: setiap developer memakai project Firebase sendiri.
 
 Tanpa `google-services.json` app tetap bisa di-build dan dijalankan; login akan menampilkan pesan bahwa Firebase belum dikonfigurasi.
 

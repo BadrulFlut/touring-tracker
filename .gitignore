@@ -55,3 +55,7 @@ key.properties
 node_modules/
 .firebase/
 *-debug.log
+
+# Konfigurasi Firebase milik masing-masing developer
+android/app/google-services.json
+.firebaserc
