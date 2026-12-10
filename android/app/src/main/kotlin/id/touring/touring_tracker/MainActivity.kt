@@ -3,6 +3,8 @@ package id.touring.touring_tracker
 import id.touring.touring_tracker.auth.AuthModule
 import id.touring.touring_tracker.bridge.BridgeHub
 import id.touring.touring_tracker.group.GroupModule
+import id.touring.touring_tracker.intercom.IntercomModule
+import id.touring.touring_tracker.intercom.IntercomPermissions
 import id.touring.touring_tracker.push.Notifications
 import id.touring.touring_tracker.push.PushModule
 import id.touring.touring_tracker.push.PushMessagingService
@@ -38,6 +40,7 @@ class MainActivity : FlutterActivity() {
                 PushModule(app),
                 RouteModule(app),
                 SosModule(app),
+                IntercomModule(app, currentActivity),
             ),
         )
     }
@@ -70,5 +73,6 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         TrackingPermissions.onResult(requestCode)
+        IntercomPermissions.onResult(requestCode)
     }
 }

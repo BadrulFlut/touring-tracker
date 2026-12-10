@@ -15,3 +15,10 @@ Future<T?> runAction<T>(BuildContext context, Future<T> Function() action, {Stri
     return null;
   }
 }
+
+/// Pesan singkat di bawah layar.
+void showMessage(BuildContext context, String message) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
+
+/// Pesan galat.
+void showError(BuildContext context, String message) => showMessage(context, message);

@@ -1,4 +1,5 @@
 import '../../core/native/native_bridge.dart';
+import '../models/intercom.dart';
 import '../models/app_user.dart';
 import '../models/group.dart';
 import '../models/live_position.dart';
@@ -224,4 +225,22 @@ class PushRepository {
     final raw = await _native.call<Object?>('push.takeLaunchPayload');
     return raw == null ? null : asMap(raw);
   }
+}
+
+
+/// Interkom offline (POC): voice note antar-HP terdekat tanpa internet.
+class IntercomRepository {
+  IntercomRepository(this._native);
+  final NativeBridge _native;
+
+  Stream<IntercomState> state() => _native.watch('intercom.state', map: IntercomState.fromRaw);
+  Future<bool> granted() async => await _native.call<bool>('intercom.permissionGranted') ?? false;
+  Future<bool> requestPermissions() async => await _native.call<bool>('intercom.requestPermissions') ?? false;
+  Future<void> start(String touringId) => _native.call('intercom.start', {'touringId': touringId});
+  Future<void> stop() => _native.call('intercom.stop');
+  Future<void> startTalk() => _native.call('intercom.startTalk');
+
+  /// Kirim; hasilnya jumlah HP yang menerima langsung.
+  Future<int> stopTalk() async => await _native.call<int>('intercom.stopTalk') ?? 0;
+  Future<void> cancelTalk() => _native.call('intercom.cancelTalk');
 }

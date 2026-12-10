@@ -12,6 +12,7 @@ import '../../data/models/live_position.dart';
 import '../../data/models/route.dart';
 import '../../data/models/touring.dart';
 import '../../data/providers.dart';
+import '../intercom/intercom_widgets.dart';
 import '../../shared/map/map_style.dart';
 import '../../shared/map/member_markers.dart';
 import '../../shared/map/nav_puck.dart';
@@ -64,9 +65,21 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   final _convoy = ValueNotifier(const Convoy(entries: [], total: 0));
   final _sheetExtent = ValueNotifier<double?>(null);
 
+  late final _intercom = ref.read(intercomRepositoryProvider);
+
+  /// Interkom menyala otomatis di mode riding kalau izinnya sudah pernah diberikan.
+  Future<void> _startIntercom() async {
+    try {
+      if (await _intercom.granted()) await _intercom.start(widget.touringId);
+    } catch (_) {
+      // POC: kegagalan interkom tidak boleh mengganggu navigasi.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _intercom; // ambil repo sekarang supaya aman dipakai di dispose
     if (widget.ride) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _startNavigation());
     }
@@ -74,6 +87,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
 
   @override
   void dispose() {
+    unawaited(_intercom.stop());
     _routeLayer?.dispose();
     _convoy.dispose();
     _sheetExtent.dispose();
@@ -245,6 +259,21 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
                   ],
                 ),
               ),
+              // Interkom offline (POC): status + tahan-untuk-bicara, di atas bar bawah.
+              if (sos.isEmpty && touring != null)
+                Positioned(
+                  left: 12,
+                  right: 16,
+                  bottom: MediaQuery.paddingOf(context).bottom + 14 + 92 + 14,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Flexible(child: IntercomChip()),
+                      const Spacer(),
+                      PushToTalkButton(touringId: widget.touringId),
+                    ],
+                  ),
+                ),
               Positioned(
                 left: 12,
                 right: 12,
@@ -469,6 +498,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   }
 
   Future<void> _startNavigation() async {
+    unawaited(_startIntercom());
     final mock = _mock;
     final status = mock != null ? null : await ref.read(trackingRepositoryProvider).requestPermissions();
     if (!mounted) return;
@@ -522,6 +552,7 @@ class _LiveMapScreenState extends ConsumerState<LiveMapScreen> {
   }
 
   Future<void> _stopNavigation({bool exit = true}) async {
+    if (exit) unawaited(_intercom.stop());
     await _headingSub?.cancel();
     await _puck?.remove();
     if (!mounted) return;

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/native/native_bridge.dart';
+import 'models/intercom.dart';
 import 'models/app_user.dart';
 import 'models/group.dart';
 import 'models/live_position.dart';
@@ -17,6 +18,8 @@ final touringRepositoryProvider = Provider((ref) => TouringRepository(ref.watch(
 final routeRepositoryProvider = Provider((ref) => RouteRepository(ref.watch(nativeBridgeProvider)));
 final sosRepositoryProvider = Provider((ref) => SosRepository(ref.watch(nativeBridgeProvider)));
 final pushRepositoryProvider = Provider((ref) => PushRepository(ref.watch(nativeBridgeProvider)));
+final intercomRepositoryProvider = Provider((ref) => IntercomRepository(ref.watch(nativeBridgeProvider)));
+final intercomStateProvider = StreamProvider<IntercomState>((ref) => ref.watch(intercomRepositoryProvider).state());
 final trackingRepositoryProvider = Provider((ref) => TrackingRepository(ref.watch(nativeBridgeProvider)));
 
 final authStateProvider = StreamProvider<AppUser?>((ref) => ref.watch(authRepositoryProvider).authState());
