@@ -1,5 +1,32 @@
 # Touring Tracker — Mobile
 
+Aplikasi touring motor rombongan: semua rider terlihat di satu peta, mode riding dengan sisa jarak & urutan rombongan, SOS sekali tahan, dan interkom voice note offline lewat Bluetooth. Gratis & open source.
+
+<p align="center">
+  <img src="docs/screenshots/01-onboarding.jpg" width="23%" alt="Onboarding">
+  <img src="docs/screenshots/03-peta.jpg" width="23%" alt="Peta touring">
+  <img src="docs/screenshots/04-riding.jpg" width="23%" alt="Mode riding">
+  <img src="docs/screenshots/05-rombongan.jpg" width="23%" alt="Urutan rombongan">
+</p>
+<p align="center">
+  <img src="docs/screenshots/06-sos.jpg" width="23%" alt="SOS">
+  <img src="docs/screenshots/07-rute.jpg" width="23%" alt="Rute touring">
+  <img src="docs/screenshots/08-detail.jpg" width="23%" alt="Detail touring">
+  <img src="docs/screenshots/02-login.jpg" width="23%" alt="Login">
+</p>
+
+| Layar | Isi |
+|---|---|
+| Peta | Langsung peta + kartu touring yang sedang berjalan |
+| Mode riding | Petunjuk arah, status "Di jalur", sisa km & ETA, interkom, SOS |
+| Rombongan | Urutan rider di rute (road captain → sweeper), siapa yang tertinggal |
+| SOS | Pilih jenis masalah, tahan untuk kirim lokasi ke rombongan |
+| Rute | Rute motor tanpa tol, bisa ditambah titik singgah |
+
+> Screenshot memakai simulasi rombongan (rider fiktif) dari build debug.
+
+## Struktur
+
 Flutter (UI) + native Kotlin (logika). Backend langsung Firebase.
 
 ```
